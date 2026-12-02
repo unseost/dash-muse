@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>행운의 뽑기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #fdf6ec;
+        --bg-soft: #f7ead2;
+        --card: #fffdf8;
+        --ink: #26221c;
+        --ink-soft: #6f6455;
+        --line: #e8dcc4;
+        --red: #e4572e;
+        --red-deep: #c7431f;
+        --gold: #f2a81d;
+        --gold-soft: #ffd97a;
+        --teal: #0e7c7b;
+        --teal-soft: #bfe6e2;
+        --pink: #f2708a;
+        --shadow: 0 10px 30px rgba(90, 60, 10, .12);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17140f;
+          --bg-soft: #211c14;
+          --card: #262019;
+          --ink: #f5ecd9;
+          --ink-soft: #b8a98d;
+          --line: #3d3423;
+          --red: #ff7a4d;
+          --red-deep: #e4572e;
+          --gold: #ffb62e;
+          --gold-soft: #8a6414;
+          --teal: #3ec6c0;
+          --teal-soft: #17403e;
+          --pink: #ff8fa5;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+        background:
+          radial-gradient(circle at 12% -4%, var(--gold-soft) 0, transparent 34%),
+          radial-gradient(circle at 92% 6%, var(--teal-soft) 0, transparent 30%),
+          var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      /* ---------- Hero ---------- */
+      .hero { text-align: center; padding: 26px 10px 8px; }
+      .hero .date-line { font-size: 14px; font-weight: 600; color: var(--ink-soft); letter-spacing: .02em; }
+      .hero h1 {
+        font-family: "Black Han Sans", "Pretendard Variable", sans-serif;
+        font-weight: 400;
+        font-size: clamp(44px, 9vw, 76px);
+        line-height: 1.05;
+        margin: 8px 0 10px;
+        letter-spacing: .01em;
+      }
+      .hero h1 .accent { color: var(--red); }
+      .hero p { margin: 0 auto; max-width: 560px; color: var(--ink-soft); font-size: 16px; }
+      .hero p strong { color: var(--ink); }
+
+      .luck-strip {
+        margin: 22px auto 0; max-width: 620px;
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 16px 20px;
+        display: flex; align-items: center; gap: 18px; text-align: left;
+      }
+      .luck-score { font-family: "Black Han Sans", sans-serif; font-size: 46px; line-height: 1; color: var(--red); white-space: nowrap; }
+      .luck-score small { font-size: 18px; color: var(--ink-soft); }
+      .luck-meter { flex: 1; min-width: 0; }
+      .luck-meter .label { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+      .meter-track { height: 12px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; border: 1px solid var(--line); }
+      .meter-fill { height: 100%; width: 0; border-radius: 99px; background: repeating-linear-gradient(45deg, var(--gold) 0 10px, var(--red) 10px 20px); transition: width 1s ease; }
+      .luck-word { font-size: 15px; font-weight: 700; margin-top: 6px; }
+
+      /* ---------- Layout ---------- */
+      .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; margin-top: 26px; }
+      @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 22px;
+      }
+      .card h2 { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 24px; margin: 0 0 4px; }
+      .card .sub { color: var(--ink-soft); font-size: 14px; margin: 0 0 16px; }
+
+      /* ---------- Gacha machine ---------- */
+      .machine { display: flex; flex-direction: column; align-items: center; }
+      .globe {
+        position: relative; width: 250px; height: 250px; border-radius: 50%;
+        background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.75), rgba(255,255,255,.12) 55%), var(--bg-soft);
+        border: 5px solid var(--ink);
+        overflow: hidden;
+      }
+      .globe .ball {
+        position: absolute; width: 44px; height: 44px; border-radius: 50%;
+        border: 3px solid rgba(0,0,0,.28);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 19px; user-select: none;
+      }
+      .globe.shaking { animation: shake .12s linear infinite; }
+      @keyframes shake {
+        0% { transform: translate(0,0) rotate(0deg); }
+        25% { transform: translate(3px,-2px) rotate(1.2deg); }
+        50% { transform: translate(-3px,2px) rotate(-1.2deg); }
+        75% { transform: translate(2px,2px) rotate(.8deg); }
+        100% { transform: translate(0,0) rotate(0deg); }
+      }
+      .machine-neck {
+        width: 120px; height: 26px; background: var(--red); border: 4px solid var(--ink); border-top: none;
+        border-radius: 0 0 10px 10px; margin-top: -4px;
+      }
+      .machine-base {
+        margin-top: 10px; width: 230px; background: var(--red); border: 4px solid var(--ink);
+        border-radius: 16px; padding: 12px; text-align: center; color: #fff;
+      }
+      .slot {
+        background: #7c2410; border-radius: 10px; min-height: 56px; padding: 8px;
+        display: flex; align-items: center; justify-content: center; font-size: 26px;
+        border: 2px dashed rgba(255,255,255,.35);
+      }
+      .slot.pop { animation: pop .45s ease; }
+      @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+      .draw-btn {
+        margin-top: 18px; border: none; cursor: pointer;
+        font-family: "Black Han Sans", sans-serif; font-size: 24px; letter-spacing: .03em;
+        color: #fff; background: var(--red); border-radius: 99px; padding: 14px 44px;
+        box-shadow: 0 6px 0 var(--red-deep), var(--shadow);
+        transition: transform .08s ease, box-shadow .08s ease;
+        min-height: 56px;
+      }
+      .draw-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--red-deep); }
+      .draw-btn:disabled { opacity: .55; cursor: wait; }
+      .coin-line { margin-top: 12px; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
+      .coin-line b { color: var(--red); }
+
+      .result-box {
+        margin-top: 18px; width: 100%; border-radius: 14px; padding: 16px 18px;
+        background: var(--bg-soft); border: 1px solid var(--line); text-align: center;
+        min-height: 108px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+      }
+      .result-box .tier { font-size: 13px; font-weight: 800; letter-spacing: .14em; }
+      .result-box .prize { font-family: "Black Han Sans", sans-serif; font-size: 30px; line-height: 1.2; }
+      .result-box .desc { color: var(--ink-soft); font-size: 14px; }
+      .tier-legend { color: #8a5a00; }
+      .tier-epic { color: var(--red); }
+      .tier-rare { color: var(--teal); }
+      .tier-common { color: var(--ink-soft); }
+      @media (prefers-color-scheme: dark) { .tier-legend { color: var(--gold); } }
+
+      /* ---------- Roulette ---------- */
+      .wheel-wrap { display: flex; flex-direction: column; align-items: center; }
+      .wheel-stage { position: relative; width: 252px; height: 252px; }
+      .wheel-pointer {
+        position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 3;
+        width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent;
+        border-top: 22px solid var(--red); filter: drop-shadow(0 2px 2px rgba(0,0,0,.3));
+      }
+      .wheel {
+        width: 252px; height: 252px; border-radius: 50%; border: 6px solid var(--ink);
+        position: relative; transition: transform 4.2s cubic-bezier(.12,.8,.16,1);
+      }
+      .wheel span {
+        position: absolute; left: 50%; top: 50%; transform-origin: 0 0;
+        font-size: 12.5px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+        white-space: nowrap;
+      }
+      .wheel-hub {
+        position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+        width: 58px; height: 58px; border-radius: 50%; background: var(--card);
+        border: 4px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 24px; z-index: 2;
+      }
+      .spin-btn {
+        margin-top: 16px; border: 3px solid var(--ink); cursor: pointer;
+        font-family: "Black Han Sans", sans-serif; font-size: 19px;
+        background: var(--gold); color: #2b1d00; border-radius: 99px; padding: 10px 34px;
+        box-shadow: 0 4px 0 var(--ink); transition: transform .08s ease, box-shadow .08s ease; min-height: 50px;
+      }
+      .spin-btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+      .spin-btn:disabled { opacity: .55; cursor: wait; }
+      .wheel-result { margin-top: 14px; font-size: 16px; font-weight: 700; text-align: center; min-height: 26px; }
+      .wheel-result small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 13.5px; margin-top: 2px; }
+
+      /* ---------- Stats & collection ---------- */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+      @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+      .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+      .stat .num { font-family: "Black Han Sans", sans-serif; font-size: 30px; line-height: 1.1; }
+      .stat .cap { font-size: 13px; color: var(--ink-soft); font-weight: 600; }
+
+      .collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+      .cell {
+        border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--bg-soft);
+        display: flex; flex-direction: column; gap: 2px; min-height: 86px; justify-content: center;
+      }
+      .cell.locked { opacity: .45; filter: grayscale(.7); }
+      .cell .emoji { font-size: 24px; }
+      .cell .name { font-weight: 800; font-size: 15px; }
+      .cell .meta { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+
+      .history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow: auto; }
+      .history li {
+        display: flex; align-items: center; gap: 10px; background: var(--bg-soft);
+        border: 1px solid var(--line); border-radius: 12px; padding: 9px 13px; font-size: 14.5px;
+      }
+      .history .h-emoji { font-size: 20px; }
+      .history .h-name { font-weight: 700; }
+      .history .h-time { margin-left: auto; color: var(--ink-soft); font-size: 12.5px; white-space: nowrap; }
+      .empty-note { color: var(--ink-soft); font-size: 14px; text-align: center; padding: 18px 0; }
+
+      /* ---------- Share ---------- */
+      .share-text {
+        width: 100%; min-height: 128px; resize: vertical; border: 1px solid var(--line); border-radius: 12px;
+        background: var(--bg-soft); color: var(--ink); padding: 12px 14px; font: inherit; font-size: 14.5px;
+      }
+      .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+      .btn {
+        border: 2px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer;
+        border-radius: 99px; padding: 9px 20px; font-weight: 800; font-size: 15px; min-height: 44px;
+      }
+      .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+      .btn:active { transform: translateY(1px); }
+      .toast {
+        position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: var(--bg); padding: 11px 22px; border-radius: 99px; font-weight: 700; font-size: 15px;
+        opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; z-index: 50;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* ---------- Confetti ---------- */
+      #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+      .confetti-piece { position: absolute; top: -16px; border-radius: 3px; animation: fall linear forwards; }
+      @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .9; } }
+      @media (prefers-reduced-motion: reduce) {
+        .globe.shaking, .slot.pop { animation: none; }
+        .wheel { transition-duration: .2s; }
+        .confetti-piece { animation-duration: .01s !important; }
+      }
+
+      footer { text-align: center; color: var(--ink-soft); font-size: 13px; margin-top: 30px; }
+      .section-title { font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 24px; margin: 30px 0 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="confetti" aria-hidden="true"></div>
+    <div class="wrap">
+
+      <header class="hero">
+        <div class="date-line" id="dateLine">오늘의 행운을 뽑아보세요</div>
+        <h1>행운의 <span class="accent">뽑기</span></h1>
+        <p>캡슐 뽑기 기계와 행운 룰렛, 두 가지로 오늘의 운을 시험해 보세요. <strong>전설 등급</strong>이 뜨는 날은 뭘 해도 되는 날입니다.</p>
+        <div class="luck-strip">
+          <div class="luck-score"><span id="luckScore">–</span><small>점</small></div>
+          <div class="luck-meter">
+            <div class="label">오늘의 행운 지수 (날짜마다 달라져요)</div>
+            <div class="meter-track"><div class="meter-fill" id="luckFill"></div></div>
+            <div class="luck-word" id="luckWord"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="grid">
+        <!-- Gacha -->
+        <section class="card">
+          <h2>🍀 캡슐 뽑기 기계</h2>
+          <p class="sub">버튼을 누르면 캡슐이 흔들리고 경품 하나가 튀어나옵니다. 등급 확률 — 전설 3% · 에픽 12% · 레어 30% · 일반 55%</p>
+          <div class="machine">
+            <div class="globe" id="globe" aria-hidden="true"></div>
+            <div class="machine-neck"></div>
+            <div class="machine-base">
+              <div class="slot" id="slot">🎁</div>
+            </div>
+            <button class="draw-btn" id="drawBtn" type="button">뽑기!</button>
+            <div class="coin-line">남은 뽑기 코인 <b id="coinCount">10</b>개 · 코인은 10초마다 1개씩 충전돼요</div>
+            <div class="result-box" id="resultBox" aria-live="polite">
+              <div class="desc">아직 뽑은 게 없어요. 첫 뽑기의 행운을 확인해 보세요!</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Roulette -->
+        <section class="card">
+          <h2>🎡 행운 룰렛</h2>
+          <p class="sub">오늘 뭘 하면 좋을지 룰렛이 정해줍니다. 고민될 때 돌려보세요.</p>
+          <div class="wheel-wrap">
+            <div class="wheel-stage">
+              <div class="wheel-pointer"></div>
+              <div class="wheel" id="wheel"></div>
+              <div class="wheel-hub">🍀</div>
+            </div>
+            <button class="spin-btn" id="spinBtn" type="button">룰렛 돌리기</button>
+            <div class="wheel-result" id="wheelResult" aria-live="polite">오늘의 추천 행동이 여기에 나와요</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat"><div class="num" id="statDraws">0</div><div class="cap">총 뽑기 횟수</div></div>
+        <div class="stat"><div class="num" id="statBest">–</div><div class="cap">최고 등급</div></div>
+        <div class="stat"><div class="num" id="statKinds">0 / 12</div><div class="cap">모은 경품 종류</div></div>
+        <div class="stat"><div class="num" id="statSpins">0</div><div class="cap">룰렛 돌린 횟수</div></div>
+      </div>
+
+      <!-- Collection -->
+      <h3 class="section-title">🏆 경품 도감</h3>
+      <section class="card">
+        <p class="sub">뽑기에서 나올 수 있는 경품 12종입니다. 뽑은 경품은 색이 켜지고, 몇 개 모았는지 표시돼요.</p>
+        <div class="collection" id="collection"></div>
+      </section>
+
+      <div class="grid">
+        <!-- History -->
+        <section class="card">
+          <h2>🧾 뽑기 기록</h2>
+          <p class="sub">방금 뽑은 순서대로 쌓입니다.</p>
+          <ul class="history" id="history"></ul>
+          <p class="empty-note" id="historyEmpty">아직 기록이 없어요. 뽑기 버튼을 눌러보세요!</p>
+        </section>
+
+        <!-- Share -->
+        <section class="card">
+          <h2>📣 오늘의 행운 자랑하기</h2>
+          <p class="sub">오늘의 행운 지수와 뽑기 결과가 스레드에 올리기 좋은 문안으로 자동 정리됩니다.</p>
+          <textarea class="share-text" id="shareText" readonly></textarea>
+          <div class="row-btns">
+            <button class="btn primary" id="copyBtn" type="button">문안 복사하기</button>
+            <button class="btn" id="refreshShareBtn" type="button">문안 새로 만들기</button>
+          </div>
+        </section>
+      </div>
+
+      <footer>행운의 뽑기 · 화면에서 바꾼 내용은 새로고침하면 초기화돼요</footer>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Data ---------- */
+        var PRIZES = [
+          { tier: "legend", tierName: "전설", emoji: "👑", name: "황금 왕관", desc: "오늘은 뭘 해도 주인공인 날! 큰 결정을 미뤄뒀다면 오늘이 그날이에요.", weight: 3 },
+          { tier: "legend", tierName: "전설", emoji: "💎", name: "무지개 다이아", desc: "좀처럼 없는 대운이 들어왔어요. 복권 한 장 사도 좋은 날입니다.", weight: 3 },
+          { tier: "epic", tierName: "에픽", emoji: "🍀", name: "네잎클로버", desc: "작은 행운이 하루 종일 따라다녀요. 우연한 만남을 기대해 보세요.", weight: 6 },
+          { tier: "epic", tierName: "에픽", emoji: "🧧", name: "행운의 복주머니", desc: "뜻밖의 좋은 소식이 올 기운이에요. 메일함과 메시지를 확인해 보세요.", weight: 6 },
+          { tier: "rare", tierName: "레어", emoji: "⭐", name: "반짝이는 별", desc: "하던 일에서 칭찬받을 일이 생길 거예요. 마무리까지 힘내세요.", weight: 10 },
+          { tier: "rare", tierName: "레어", emoji: "🎟️", name: "행운 티켓", desc: "미뤄둔 신청이나 응모가 있다면 오늘 해보는 게 좋아요.", weight: 10 },
+          { tier: "rare", tierName: "레어", emoji: "🔑", name: "황금 열쇠", desc: "막혀 있던 일이 풀릴 실마리가 보여요. 포기했던 걸 다시 열어보세요.", weight: 10 },
+          { tier: "common", tierName: "일반", emoji: "🍬", name: "달콤한 사탕", desc: "소소한 달콤함이 있는 하루. 좋아하는 간식으로 기분을 올려보세요.", weight: 11 },
+          { tier: "common", tierName: "일반", emoji: "☕", name: "따뜻한 커피", desc: "잠깐 쉬어가는 게 오늘의 행운이에요. 무리하지 마세요.", weight: 11 },
+          { tier: "common", tierName: "일반", emoji: "🌱", name: "새싹 화분", desc: "작게 시작한 일이 자라는 중이에요. 조급해하지 않아도 돼요.", weight: 11 },
+          { tier: "common", tierName: "일반", emoji: "🎈", name: "빨간 풍선", desc: "기분 전환이 필요한 날. 짧은 산책이 행운을 불러와요.", weight: 11 },
+          { tier: "common", tierName: "일반", emoji: "🍪", name: "행운 쿠키", desc: "쿠키 속 쪽지: \"오늘의 작은 친절이 내일의 큰 행운이 됩니다.\"", weight: 11 }
+        ];
+        var TIER_ORDER = { legend: 4, epic: 3, rare: 2, common: 1 };
+        var TIER_CLASS = { legend: "tier-legend", epic: "tier-epic", rare: "tier-rare", common: "tier-common" };
+        var BALL_COLORS = ["#e4572e", "#f2a81d", "#0e7c7b", "#f2708a", "#ffd97a", "#7fb069", "#4d96ff", "#ff8fa5"];
+
+        var WHEEL_ITEMS = [
+          { label: "릴스 찍기", tip: "오늘의 운은 카메라 앞에서 빛나요. 짧게라도 하나 올려보세요." },
+          { label: "쿠팡 상품 찾기", tip: "오늘의 눈은 상품 고르는 데 특화됐어요. 후기 많은 걸로 골라보세요." },
+          { label: "산책 20분", tip: "걷다 보면 좋은 아이디어가 떠오르는 날이에요." },
+          { label: "전자책 쓰기", tip: "집중력이 좋은 날. 한 페이지라도 진도를 나가보세요." },
+          { label: "미리캔버스", tip: "색감이 잘 잡히는 날이에요. 이미지 몇 장 만들어보세요." },
+          { label: "메일 정리", tip: "쌓인 메일을 비우면 행운이 들어올 자리가 생겨요." },
+          { label: "맛있는 거 먹기", tip: "오늘의 행운은 맛집에 있어요. 먹고 싶은 걸로 고르세요." },
+          { label: "푹 쉬기", tip: "쉬는 것도 실력. 오늘은 충전하는 날로 정하세요." }
+        ];
+        var WHEEL_COLORS = ["#e4572e", "#f2a81d", "#0e7c7b", "#f2708a", "#7fb069", "#4d96ff", "#b565d8", "#e8833a"];
+
+        /* ---------- State (in-memory only) ---------- */
+        var state = {
+          coins: 10, maxCoins: 10,
+          draws: 0, spins: 0,
+          bestTier: null,
+          counts: {},        /* prize name -> count */
+          history: [],        /* {emoji,name,tierName,time} */
+          lastPrize: null,
+          lastWheel: null,
+          drawing: false, spinning: false
+        };
+
+        /* ---------- Helpers ---------- */
+        function $(id) { return document.getElementById(id); }
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function nowTime() { var d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()); }
+        function toast(msg) {
+          var t = $("toast"); t.textContent = msg; t.classList.add("show");
+          clearTimeout(t._timer); t._timer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+        }
+        function confetti(n) {
+          var box = $("confetti");
+          for (var i = 0; i < n; i++) {
+            var p = document.createElement("div");
+            p.className = "confetti-piece";
+            var size = 6 + Math.random() * 8;
+            p.style.left = (Math.random() * 100) + "vw";
+            p.style.width = size + "px"; p.style.height = (size * 0.6) + "px";
+            p.style.background = BALL_COLORS[i % BALL_COLORS.length];
+            p.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+            p.style.animationDelay = (Math.random() * 0.35) + "s";
+            box.appendChild(p);
+            (function (el) { setTimeout(function () { el.remove(); }, 3600); })(p);
+          }
+        }
+
+        /* ---------- Daily luck (deterministic by date) ---------- */
+        function dailyLuck() {
+          var d = new Date();
+          var seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+          var x = Math.sin(seed * 99991) * 10000;
+          var frac = x - Math.floor(x);
+          return 35 + Math.floor(frac * 64); /* 35~98 */
+        }
+        function luckWord(score) {
+          if (score >= 90) return "대길(大吉) — 오늘은 뭘 해도 되는 날!";
+          if (score >= 75) return "길(吉) — 좋은 흐름이 이어지는 하루예요";
+          if (score >= 60) return "중길(中吉) — 차분히 하면 잘 풀려요";
+          if (score >= 45) return "소길(小吉) — 작은 행운이 곳곳에 숨어 있어요";
+          return "말길(末吉) — 무리하지 말고 쉬엄쉬엄 가세요";
+        }
+        function initHero() {
+          var d = new Date();
+          var days = ["일", "월", "화", "수", "목", "금", "토"];
+          $("dateLine").textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + days[d.getDay()] + "요일";
+          var score = dailyLuck();
+          $("luckScore").textContent = score;
+          $("luckWord").textContent = luckWord(score);
+          requestAnimationFrame(function () { $("luckFill").style.width = score + "%"; });
+        }
+
+        /* ---------- Gacha machine visual ---------- */
+        function buildGlobe() {
+          var globe = $("globe");
+          var positions = [
+            [18, 62], [58, 66], [96, 60], [136, 64], [176, 60],
+            [38, 108], [82, 112], [126, 106], [168, 110],
+            [60, 152], [108, 156], [154, 150],
+            [84, 190], [132, 192]
+          ];
+          positions.forEach(function (pos, i) {
+            var b = document.createElement("div");
+            b.className = "ball";
+            b.style.left = pos[0] + "px"; b.style.top = pos[1] + "px";
+            b.style.background = "linear-gradient(180deg, " + BALL_COLORS[i % BALL_COLORS.length] + " 0 48%, #fffdf8 48% 100%)";
+            b.textContent = PRIZES[i % PRIZES.length].emoji;
+            globe.appendChild(b);
+          });
+        }
+
+        function pickPrize() {
+          var total = 0, i;
+          for (i = 0; i < PRIZES.length; i++) total += PRIZES[i].weight;
+          var r = Math.random() * total;
+          for (i = 0; i < PRIZES.length; i++) {
+            r -= PRIZES[i].weight;
+            if (r <= 0) return PRIZES[i];
+          }
+          return PRIZES[PRIZES.length - 1];
+        }
+
+        function draw() {
+          if (state.drawing) return;
+          if (state.coins <= 0) { toast("코인이 없어요! 잠시 기다리면 충전돼요 ⏳"); return; }
+          state.drawing = true;
+          state.coins--;
+          $("coinCount").textContent = state.coins;
+          var btn = $("drawBtn"); btn.disabled = true; btn.textContent = "뽑는 중…";
+          $("globe").classList.add("shaking");
+          $("slot").textContent = "🎁";
+
+          setTimeout(function () {
+            $("globe").classList.remove("shaking");
+            var prize = pickPrize();
+            state.draws++;
+            state.lastPrize = prize;
+            state.counts[prize.name] = (state.counts[prize.name] || 0) + 1;
+            if (!state.bestTier || TIER_ORDER[prize.tier] > TIER_ORDER[state.bestTier]) state.bestTier = prize.tier;
+            state.history.unshift({ emoji: prize.emoji, name: prize.name, tierName: prize.tierName, tier: prize.tier, time: nowTime() });
+
+            var slot = $("slot");
+            slot.textContent = prize.emoji;
+            slot.classList.remove("pop"); void slot.offsetWidth; slot.classList.add("pop");
+
+            $("resultBox").innerHTML =
+              '<div class="tier ' + TIER_CLASS[prize.tier] + '">◆ ' + prize.tierName + ' 등급 ◆</div>' +
+              '<div class="prize">' + prize.emoji + " " + prize.name + "</div>" +
+              '<div class="desc">' + prize.desc + "</div>";
+
+            if (prize.tier === "legend") { confetti(90); toast("전설 등급! 대박이에요 🎉"); }
+            else if (prize.tier === "epic") { confetti(40); toast("에픽 등급이 나왔어요!"); }
+
+            renderStats(); renderCollection(); renderHistory(); buildShareText();
+            state.drawing = false;
+            btn.disabled = false; btn.textContent = "뽑기!";
+          }, 1100);
+        }
+
+        /* Coin recharge */
+        setInterval(function () {
+          if (state.coins < state.maxCoins) {
+            state.coins++;
+            $("coinCount").textContent = state.coins;
+          }
+        }, 10000);
+
+        /* ---------- Roulette ---------- */
+        var wheelAngle = 0;
+        function buildWheel() {
+          var wheel = $("wheel");
+          var seg = 360 / WHEEL_ITEMS.length;
+          var grads = [];
+          for (var i = 0; i < WHEEL_ITEMS.length; i++) {
+            grads.push(WHEEL_COLORS[i] + " " + (i * seg) + "deg " + ((i + 1) * seg) + "deg");
+          }
+          wheel.style.background = "conic-gradient(from -" + (seg / 2) + "deg, " + grads.join(",") + ")";
+          WHEEL_ITEMS.forEach(function (item, i) {
+            var s = document.createElement("span");
+            var ang = i * seg;
+            s.style.transform = "rotate(" + ang + "deg) translate(64px, -8px)";
+            s.textContent = item.label;
+            wheel.appendChild(s);
+          });
+        }
+        function spin() {
+          if (state.spinning) return;
+          state.spinning = true;
+          $("spinBtn").disabled = true;
+          var seg = 360 / WHEEL_ITEMS.length;
+          var idx = Math.floor(Math.random() * WHEEL_ITEMS.length);
+          /* pointer at top: land segment idx at top → final angle ≡ -idx*seg (mod 360) */
+          var target = 360 * 6 + (360 - idx * seg);
+          var current = wheelAngle % 360;
+          wheelAngle = wheelAngle - current + target;
+          $("wheel").style.transform = "rotate(" + wheelAngle + "deg)";
+          setTimeout(function () {
+            state.spins++;
+            state.lastWheel = WHEEL_ITEMS[idx];
+            $("wheelResult").innerHTML = "오늘은 「" + WHEEL_ITEMS[idx].label + "」!" +
+              "<small>" + WHEEL_ITEMS[idx].tip + "</small>";
+            $("statSpins").textContent = state.spins;
+            confetti(24);
+            buildShareText();
+            state.spinning = false;
+            $("spinBtn").disabled = false;
+          }, 4400);
+        }
+
+        /* ---------- Renders ---------- */
+        function renderStats() {
+          $("statDraws").textContent = state.draws;
+          $("statBest").textContent = state.bestTier
+            ? PRIZES.filter(function (p) { return p.tier === state.bestTier; })[0].tierName
+            : "–";
+          var kinds = Object.keys(state.counts).length;
+          $("statKinds").textContent = kinds + " / " + PRIZES.length;
+          $("statSpins").textContent = state.spins;
+        }
+        function renderCollection() {
+          var box = $("collection");
+          box.innerHTML = "";
+          PRIZES.forEach(function (p) {
+            var c = state.counts[p.name] || 0;
+            var cell = document.createElement("div");
+            cell.className = "cell" + (c === 0 ? " locked" : "");
+            cell.innerHTML =
+              '<div class="emoji">' + (c === 0 ? "❔" : p.emoji) + "</div>" +
+              '<div class="name">' + (c === 0 ? "??? " : p.name) + "</div>" +
+              '<div class="meta"><span class="' + TIER_CLASS[p.tier] + '">' + p.tierName + " 등급</span>" +
+              (c > 0 ? " · " + c + "개 보유" : " · 아직 못 뽑음") + "</div>";
+            box.appendChild(cell);
+          });
+        }
+        function renderHistory() {
+          var ul = $("history");
+          ul.innerHTML = "";
+          $("historyEmpty").style.display = state.history.length ? "none" : "block";
+          state.history.slice(0, 30).forEach(function (h) {
+            var li = document.createElement("li");
+            li.innerHTML = '<span class="h-emoji">' + h.emoji + '</span>' +
+              '<span class="h-name">' + h.name + '</span>' +
+              '<span class="' + TIER_CLASS[h.tier] + '" style="font-weight:800;font-size:12.5px;">' + h.tierName + "</span>" +
+              '<span class="h-time">' + h.time + "</span>";
+            ul.appendChild(li);
+          });
+        }
+
+        /* ---------- Share text ---------- */
+        function buildShareText() {
+          var score = dailyLuck();
+          var lines = [];
+          lines.push("🍀 오늘의 행운 뽑기 결과!");
+          lines.push("");
+          lines.push("오늘의 행운 지수: " + score + "점 — " + luckWord(score));
+          if (state.lastPrize) {
+            lines.push("뽑기 결과: " + state.lastPrize.emoji + " " + state.lastPrize.name + " (" + state.lastPrize.tierName + " 등급)");
+            lines.push("총 " + state.draws + "번 뽑아서 경품 " + Object.keys(state.counts).length + "종을 모았어요.");
+          } else {
+            lines.push("아직 뽑기 전! 오늘의 첫 캡슐은 뭘까요?");
+          }
+          if (state.lastWheel) lines.push("룰렛 추천: 오늘은 「" + state.lastWheel.label + "」 하는 날!");
+          lines.push("");
+          lines.push("#행운의뽑기 #오늘의운세 #뽑기 #운세");
+          $("shareText").value = lines.join("\n");
+        }
+        function copyShare() {
+          var ta = $("shareText");
+          var done = function () { toast("문안이 복사됐어요! 스레드에 붙여넣어 보세요 📋"); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ta.value).then(done, function () {
+              ta.select(); document.execCommand("copy"); done();
+            });
+          } else {
+            ta.select(); document.execCommand("copy"); done();
+          }
+        }
+
+        /* ---------- Init ---------- */
+        initHero();
+        buildGlobe();
+        buildWheel();
+        renderStats();
+        renderCollection();
+        renderHistory();
+        buildShareText();
+        $("drawBtn").addEventListener("click", draw);
+        $("spinBtn").addEventListener("click", spin);
+        $("copyBtn").addEventListener("click", copyShare);
+        $("refreshShareBtn").addEventListener("click", function () { buildShareText(); toast("문안을 새로 만들었어요"); });
+      })();
+    </script>
+  </body>
+</html>
