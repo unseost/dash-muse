@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>제휴 자동화 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f3ef; --surface:#ffffff; --surface2:#eef1ec; --surface3:#e6eae3;
+    --ink:#18211c; --ink2:#4a5750; --ink3:#7a877f;
+    --line:#dde2da; --line2:#cbd3c8;
+    --teal:#0d6e5f; --teal-dark:#095548; --teal-soft:#dff2ec;
+    --amber:#d97706; --amber-soft:#fef0d6; --amber-ink:#92400e;
+    --red:#c2410c; --red-soft:#fde8dd;
+    --green:#15803d; --green-soft:#dcf2e2;
+    --shadow:0 1px 3px rgba(20,30,24,.07),0 8px 24px rgba(20,30,24,.05);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101512; --surface:#1a211c; --surface2:#222a24; --surface3:#2a332c;
+      --ink:#e9efeb; --ink2:#aebbb2; --ink3:#7f8f84;
+      --line:#2c362e; --line2:#3a4740;
+      --teal:#2ec4a6; --teal-dark:#2ec4a6; --teal-soft:#173b33;
+      --amber:#f5a524; --amber-soft:#3a2c10; --amber-ink:#fbbf24;
+      --red:#fb7c4a; --red-soft:#3d2115;
+      --green:#4ade80; --green-soft:#16301f;
+      --shadow:0 1px 3px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:38px}
+  button{font-family:inherit;cursor:pointer}
+  a{color:var(--teal)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+
+  /* ── Header ── */
+  header{padding:26px 0 18px;border-bottom:2px solid var(--ink);margin-bottom:20px}
+  .head-top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--teal);text-transform:uppercase;margin:0 0 6px}
+  h1{font-size:clamp(26px,5vw,38px);font-weight:900;letter-spacing:-.03em;line-height:1.12;margin:0}
+  h1 .accent{color:var(--teal)}
+  .head-sub{color:var(--ink2);font-size:14px;margin:8px 0 0;max-width:560px}
+  .head-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .clockbox{text-align:right}
+  .clock{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .dateline{font-size:12px;color:var(--ink3);margin-top:4px}
+  .auto-pill{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:700;box-shadow:var(--shadow)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
+  .dot.paused{background:var(--amber)}
+  .dot.pulse{animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(21,128,61,.35)}50%{box-shadow:0 0 0 6px rgba(21,128,61,0)}}
+  @media (prefers-reduced-motion: reduce){.dot.pulse{animation:none}}
+  .pill-btn{border:0;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:800;background:var(--ink);color:var(--bg);min-height:32px}
+  .pill-btn:hover{opacity:.85}
+
+  /* ── KPI ── */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 13px;box-shadow:var(--shadow)}
+  .kpi-label{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center}
+  .kpi-num{font-family:"IBM Plex Mono",monospace;font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:2px}
+  .kpi-num small{font-size:14px;color:var(--ink3);font-weight:500}
+  .kpi-sub{font-size:12px;color:var(--ink2);margin-top:2px}
+  .kpi-sub b{color:var(--teal)}
+  .kpi-sub .warn{color:var(--amber);font-weight:700}
+
+  /* ── Layout ── */
+  .grid{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .card h2{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .card h2 .num{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:13px;margin-right:6px}
+  .card-note{font-size:12.5px;color:var(--ink3)}
+
+  /* ── Pipeline flow ── */
+  .flow{display:flex;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:10px}
+  @media(max-width:640px){.flow{flex-direction:column}}
+  .flow-step{flex:1;background:var(--surface2);padding:12px 10px;text-align:center;border:0;border-right:1px solid var(--line);font-family:inherit;color:var(--ink);position:relative;min-height:64px}
+  .flow-step:last-child{border-right:0}
+  @media(max-width:640px){.flow-step{border-right:0;border-bottom:1px solid var(--line);text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px}.flow-step:last-child{border-bottom:0}}
+  .flow-step:hover{background:var(--surface3)}
+  .flow-step.active{background:var(--teal);color:#fff}
+  .flow-step.active .fs-count{color:#fff}
+  .flow-step.active .fs-name{color:rgba(255,255,255,.85)}
+  .fs-count{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:700;line-height:1.1;color:var(--teal)}
+  .fs-name{font-size:12px;font-weight:700;color:var(--ink2)}
+  .fs-desc{font-size:11px;color:var(--ink3);margin-top:1px}
+  .flow-step.active .fs-desc{color:rgba(255,255,255,.7)}
+  @media(max-width:640px){.fs-desc{display:none}}
+
+  /* ── Filters ── */
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px}
+  .chip{border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:36px}
+  .chip:hover{border-color:var(--teal);color:var(--teal)}
+  .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .search-row{display:flex;gap:8px;flex-wrap:wrap}
+  .search-row input[type="search"]{flex:1;min-width:180px;border:1px solid var(--line2);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
+  .search-row input:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:transparent}
+
+  /* ── Product cards ── */
+  .plist{display:flex;flex-direction:column;gap:10px}
+  .prod{border:1px solid var(--line);border-radius:11px;padding:14px 14px 12px;background:var(--surface)}
+  .prod.blocked{opacity:.72;background:var(--surface2)}
+  .prod-top{display:flex;gap:12px;align-items:flex-start}
+  .prod-emoji{width:46px;height:46px;flex:none;border-radius:10px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;font-size:23px}
+  .prod.blocked .prod-emoji{background:var(--red-soft)}
+  .prod-main{flex:1;min-width:0}
+  .prod-name{font-weight:800;font-size:15px;letter-spacing:-.01em;line-height:1.35}
+  .prod-meta{font-size:12.5px;color:var(--ink2);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 10px}
+  .prod-meta .mono{font-family:"IBM Plex Mono",monospace}
+  .stage-badge{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .st-find{background:var(--surface3);color:var(--ink2)}
+  .st-check{background:var(--amber-soft);color:var(--amber-ink)}
+  .st-copy{background:#e3e9fb;color:#2b3f8f}
+  @media (prefers-color-scheme: dark){.st-copy{background:#1d2748;color:#a9bcf5}}
+  .st-ready{background:var(--teal-soft);color:var(--teal)}
+  .st-done{background:var(--green-soft);color:var(--green)}
+  .st-block{background:var(--red-soft);color:var(--red)}
+  .score-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .score-bar{flex:1;height:7px;border-radius:99px;background:var(--surface3);overflow:hidden}
+  .score-fill{height:100%;border-radius:99px;background:var(--teal);transition:width .4s}
+  .score-fill.mid{background:var(--amber)}
+  .score-fill.low{background:var(--red)}
+  .score-num{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;white-space:nowrap}
+  .score-verdict{font-size:12px;font-weight:700}
+  .checks{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .check{font-size:11.5px;border-radius:6px;padding:3px 8px;background:var(--surface2);color:var(--ink2);font-weight:600}
+  .check.pass{background:var(--green-soft);color:var(--green)}
+  .check.fail{background:var(--red-soft);color:var(--red)}
+  .prod-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+  .btn{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 13px;font-size:13px;font-weight:700;min-height:38px}
+  .btn:hover{border-color:var(--teal);color:var(--teal)}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn.primary:hover{background:var(--teal-dark);color:#fff}
+  .btn.ghost{border-color:transparent;color:var(--ink3)}
+  .btn.ghost:hover{color:var(--red);border-color:var(--red-soft);background:var(--red-soft)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn:disabled:hover{border-color:var(--line2);color:var(--ink)}
+  .empty{padding:28px 14px;text-align:center;color:var(--ink3);font-size:14px;border:1px dashed var(--line2);border-radius:11px}
+
+  /* ── Side: rules ── */
+  .rule{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+  .rule:last-child{border-bottom:0;padding-bottom:2px}
+  .rule-body{flex:1;min-width:0}
+  .rule-name{font-weight:700;font-size:14px}
+  .rule-desc{font-size:12.5px;color:var(--ink2);margin-top:1px}
+  .switch{flex:none;width:48px;height:28px;border-radius:999px;border:1px solid var(--line2);background:var(--surface3);position:relative;padding:0;min-height:28px;transition:background .2s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+  .switch[aria-checked="true"]{background:var(--teal);border-color:var(--teal)}
+  .switch[aria-checked="true"]::after{left:23px}
+  .run-btn{width:100%;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:12px;font-size:14.5px;font-weight:800;min-height:48px;margin-top:14px}
+  .run-btn:hover{opacity:.88}
+  .run-btn:disabled{opacity:.5}
+
+  /* ── Copy generator ── */
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+  .field select,.field input{width:100%;border:1px solid var(--line2);border-radius:9px;padding:8px 11px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
+  .field select:focus,.field input:focus{outline:2px solid var(--teal);outline-offset:-1px}
+  .tone-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .tone{border:1px solid var(--line2);background:var(--surface);border-radius:9px;padding:8px 4px;font-size:13px;font-weight:700;color:var(--ink2);min-height:42px}
+  .tone.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+  .copy-out{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:13px;font:inherit;font-size:13.5px;line-height:1.65;color:var(--ink);resize:vertical;min-height:170px;margin-top:12px}
+  .copy-actions{display:flex;gap:6px;margin-top:8px}
+  .copy-actions .btn{flex:1}
+  .toast{font-size:12.5px;color:var(--teal);font-weight:700;min-height:18px;margin-top:6px}
+
+  /* ── Chart ── */
+  .chart-wrap{width:100%}
+  .chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-bottom:8px}
+  .lg{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:12px;height:12px;border-radius:3px;flex:none}
+  svg text{font-family:"IBM Plex Mono",monospace}
+
+  /* ── Log ── */
+  .log{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+  .log li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:baseline}
+  .log li:last-child{border-bottom:0}
+  .log-time{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink3);flex:none;width:52px}
+  .log-tag{flex:none;font-size:11px;font-weight:800;border-radius:5px;padding:2px 7px;background:var(--teal-soft);color:var(--teal)}
+  .log-tag.amber{background:var(--amber-soft);color:var(--amber-ink)}
+  .log-tag.red{background:var(--red-soft);color:var(--red)}
+  .log-tag.green{background:var(--green-soft);color:var(--green)}
+
+  /* ── Add form ── */
+  .add-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.add-grid{grid-template-columns:1fr}}
+  .add-grid .full{grid-column:1/-1}
+  footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink3);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="head-top">
+      <div>
+        <p class="eyebrow">Affiliate Automation · Coupang Partners × Threads</p>
+        <h1>제휴 자동화 <span class="accent">대시보드</span></h1>
+        <p class="head-sub">상품 발굴부터 검증, 홍보 문구 생성, 스레드 게시 대기까지 — 반복되는 제휴 마케팅 과정을 한 화면에서 돌리고 확인합니다.</p>
+      </div>
+      <div class="head-right">
+        <div class="clockbox">
+          <div class="clock" id="clock">--:--:--</div>
+          <div class="dateline" id="dateline">—</div>
+        </div>
+        <div class="auto-pill">
+          <span class="dot pulse" id="autoDot"></span>
+          <span id="autoLabel">자동화 실행 중</span>
+          <button class="pill-btn" id="autoToggle" type="button">일시정지</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI -->
+  <section class="kpis" aria-label="핵심 지표">
+    <div class="kpi">
+      <div class="kpi-label">오늘 발굴한 상품 <span>🔍</span></div>
+      <div class="kpi-num" id="kpiFind">0<small>개</small></div>
+      <div class="kpi-sub">카테고리 베스트 기준 자동 수집</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">검증 통과 <span>✅</span></div>
+      <div class="kpi-num" id="kpiPass">0<small>개</small></div>
+      <div class="kpi-sub">자동 채점 <b>80점 이상</b> · 추천 판정</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">게시 대기 <span>📝</span></div>
+      <div class="kpi-num" id="kpiReady">0<small>개</small></div>
+      <div class="kpi-sub">문구 완성, <b>링크만 넣으면 게시 가능</b></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">중복 차단 <span>🛡️</span></div>
+      <div class="kpi-num" id="kpiBlock">0<small>개</small></div>
+      <div class="kpi-sub"><span class="warn">이미 추천한 상품</span> 재게시 방지</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- ═══ LEFT ═══ -->
+    <div>
+      <!-- Pipeline -->
+      <section class="card" aria-label="자동화 파이프라인">
+        <div class="card-head">
+          <h2><span class="num">01</span>자동화 파이프라인</h2>
+          <span class="card-note">단계를 누르면 해당 상품만 보여요</span>
+        </div>
+        <div class="flow" id="flow" role="group" aria-label="파이프라인 단계 필터"></div>
+
+        <div class="filters" id="filters"></div>
+        <div class="search-row">
+          <input type="search" id="search" placeholder="상품명 · 카테고리 검색" aria-label="상품 검색">
+        </div>
+        <div style="height:12px"></div>
+        <div class="plist" id="plist"></div>
+      </section>
+
+      <!-- Chart -->
+      <section class="card" aria-label="최근 7일 성과">
+        <div class="card-head">
+          <h2><span class="num">02</span>최근 7일 성과 <span style="font-size:12px;color:var(--ink3);font-weight:600">예시 데이터</span></h2>
+          <span class="card-note">스레드 게시물 기준 클릭 · 전환</span>
+        </div>
+        <div class="chart-legend">
+          <span class="lg"><span class="swatch" style="background:var(--teal)"></span>링크 클릭</span>
+          <span class="lg"><span class="swatch" style="background:var(--amber);border-radius:50%"></span>구매 전환</span>
+          <span>주간 합계 클릭 <b id="chartTotal">—</b> · 전환율 <b id="chartRate">—</b></span>
+        </div>
+        <div class="chart-wrap" id="chart"></div>
+      </section>
+
+      <!-- Log -->
+      <section class="card" aria-label="자동화 활동 로그">
+        <div class="card-head">
+          <h2><span class="num">03</span>활동 로그</h2>
+          <span class="card-note">버튼을 누를 때마다 여기에 기록돼요</span>
+        </div>
+        <ul class="log" id="log"></ul>
+      </section>
+    </div>
+
+    <!-- ═══ RIGHT ═══ -->
+    <div>
+      <!-- Rules -->
+      <section class="card" aria-label="자동화 규칙">
+        <div class="card-head">
+          <h2><span class="num">04</span>자동화 규칙</h2>
+        </div>
+        <div id="rules"></div>
+        <button class="run-btn" id="runBtn" type="button">▶ 자동화 1회 실행</button>
+        <p class="card-note" style="margin:10px 0 0">실행하면 발굴 → 검증 → 문구 생성이 순서대로 진행되고, 결과가 상품 목록과 로그에 바로 반영돼요. 게시 자체는 직접 확인 후 진행하는 방식입니다.</p>
+      </section>
+
+      <!-- Copy generator -->
+      <section class="card" aria-label="스레드 홍보 문구 생성기">
+        <div class="card-head">
+          <h2><span class="num">05</span>홍보 문구 생성기</h2>
+        </div>
+        <div class="field">
+          <label for="copyProduct">상품 선택</label>
+          <select id="copyProduct"></select>
+        </div>
+        <div class="field">
+          <label>문구 스타일 (매일 다르게)</label>
+          <div class="tone-row" id="toneRow">
+            <button type="button" class="tone on" data-tone="hook">훅 먼저형</button>
+            <button type="button" class="tone" data-tone="compare">비교·체감형</button>
+            <button type="button" class="tone" data-tone="story">공감 스토리형</button>
+          </div>
+        </div>
+        <button class="btn primary" id="genBtn" type="button" style="width:100%">문구 만들기</button>
+        <textarea class="copy-out" id="copyOut" readonly placeholder="상품과 스타일을 고르고 ‘문구 만들기’를 누르면, 첫 줄 훅 + 혜택 중심 본문 + 행동 유도 + 파트너스 고지 문구가 완성돼요."></textarea>
+        <div class="copy-actions">
+          <button class="btn" id="copyBtn" type="button">📋 문구 복사</button>
+          <button class="btn" id="toReadyBtn" type="button">게시 대기로 보내기</button>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+      </section>
+
+      <!-- Add product -->
+      <section class="card" aria-label="새 상품 후보 추가">
+        <div class="card-head">
+          <h2><span class="num">06</span>상품 후보 추가</h2>
+        </div>
+        <form id="addForm">
+          <div class="add-grid">
+            <div class="field full">
+              <label for="fName">상품명</label>
+              <input id="fName" required placeholder="예) 접이식 도시형 아이젠">
+            </div>
+            <div class="field">
+              <label for="fCat">카테고리</label>
+              <select id="fCat">
+                <option>겨울·시즌</option><option>생활용품</option><option>주방</option>
+                <option>뷰티</option><option>전자·가전</option><option>식품</option><option>기타</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fPrice">가격 (원)</label>
+              <input id="fPrice" type="number" min="0" step="100" required placeholder="12900">
+            </div>
+            <div class="field">
+              <label for="fRating">평점 (0~5)</label>
+              <input id="fRating" type="number" min="0" max="5" step="0.1" required placeholder="4.6">
+            </div>
+            <div class="field">
+              <label for="fReviews">후기 수</label>
+              <input id="fReviews" type="number" min="0" step="100" required placeholder="15000">
+            </div>
+          </div>
+          <button class="btn primary" type="submit" style="width:100%;margin-top:2px">발굴 단계에 추가 + 자동 채점</button>
+        </form>
+      </section>
+
+      <!-- Criteria -->
+      <section class="card" aria-label="상품 선정 기준">
+        <div class="card-head"><h2><span class="num">07</span>선정 기준</h2></div>
+        <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--ink2);display:flex;flex-direction:column;gap:5px">
+          <li>카테고리 베스트 상위 상품 우선</li>
+          <li>후기 <b style="color:var(--ink)">10,000개 이상</b> · 평점 <b style="color:var(--ink)">4.5 이상</b></li>
+          <li>지금 계절 수요와 맞는지 확인 (12월: 방한·난방·제설)</li>
+          <li>가격 경쟁력 — 너무 비싸면 전환이 떨어져요</li>
+          <li>이미 추천한 상품은 자동 차단 (중복 방지)</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <span>제휴 자동화 대시보드 — 화면에서 바꾼 내용은 새로고침하면 초기화돼요.</span>
+    <span>쿠팡 파트너스 · Threads 홍보용</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ───────── Data ───────── */
+  var STAGES = [
+    {id:"find",  name:"발굴",     desc:"후보 수집"},
+    {id:"check", name:"검증",     desc:"기준 채점"},
+    {id:"copy",  name:"문구 생성", desc:"스레드 문안"},
+    {id:"ready", name:"게시 대기", desc:"링크 대기"},
+    {id:"done",  name:"게시 완료", desc:"성과 추적"}
+  ];
+  var stageName = {}; STAGES.forEach(function(s){ stageName[s.id]=s.name; });
+  var stageClass = {find:"st-find", check:"st-check", copy:"st-copy", ready:"st-ready", done:"st-done", block:"st-block"};
+
+  var products = [
+    {id:1, emoji:"🧤", name:"붙이는 손난로 핫팩 30매입", cat:"겨울·시즌", price:12900, rating:4.6, reviews:23400, stage:"ready"},
+    {id:2, emoji:"🥾", name:"도시형 미끄럼방지 아이젠", cat:"겨울·시즌", price:9800, rating:4.5, reviews:11200, stage:"copy"},
+    {id:3, emoji:"🛏️", name:"탄소매트 전기요 싱글 (온도조절 9단계)", cat:"전자·가전", price:59900, rating:4.7, reviews:18900, stage:"check"},
+    {id:4, emoji:"🚗", name:"차량용 3in1 성에·눈 제거 브러시", cat:"겨울·시즌", price:14500, rating:4.4, reviews:8300, stage:"find"},
+    {id:5, emoji:"🧴", name:"보온 텀블러 500ml (24시간 보온)", cat:"생활용품", price:18900, rating:4.8, reviews:31200, stage:"done"},
+    {id:6, emoji:"💧", name:"홈플래닛 초음파 가습기 4L", cat:"전자·가전", price:23890, rating:4.5, reviews:50000, stage:"block"},
+    {id:7, emoji:"🍳", name:"인덕션 겸용 무쇠 프라이팬 28cm", cat:"주방", price:24900, rating:4.3, reviews:6700, stage:"find"}
+  ];
+  var nextId = 8;
+
+  var rules = [
+    {id:"r1", name:"매일 상품 발굴", desc:"아침마다 카테고리 베스트에서 후보를 모아와요", on:true},
+    {id:"r2", name:"기준 미달 자동 제외", desc:"평점 4.5 미만 · 후기 1만 미만은 보류 처리", on:true},
+    {id:"r3", name:"중복 추천 차단", desc:"한 번 추천한 상품은 다시 올리지 않아요", on:true},
+    {id:"r4", name:"문구 스타일 매일 교체", desc:"훅형 → 비교형 → 스토리형 순으로 바꿔요", on:true},
+    {id:"r5", name:"게시 전 직접 확인", desc:"자동 게시 대신, 확인 후 게시하는 안전 모드", on:true}
+  ];
+
+  var chartData = [
+    {d:"11/26", click:142, buy:9}, {d:"11/27", click:168, buy:12}, {d:"11/28", click:121, buy:7},
+    {d:"11/29", click:203, buy:16}, {d:"11/30", click:187, buy:13}, {d:"12/01", click:224, buy:18}, {d:"12/02", click:196, buy:15}
+  ];
+
+  var state = { filter:"all", query:"", auto:true, tone:"hook", running:false };
+
+  /* ───────── Helpers ───────── */
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return n.toLocaleString("ko-KR"); }
+  function score(p){
+    var s = 0;
+    if(p.reviews >= 10000) s += 30; else if(p.reviews >= 5000) s += 15;
+    if(p.rating >= 4.5) s += 30; else if(p.rating >= 4.3) s += 15;
+    if(p.price >= 5000 && p.price <= 50000) s += 20; else if(p.price < 100000) s += 10;
+    if(p.cat === "겨울·시즌") s += 20; else s += 10;
+    return s;
+  }
+  function verdict(s){ return s >= 80 ? "추천" : (s >= 55 ? "보류 검토" : "제외 권장"); }
+  function nowTime(){
+    var d = new Date();
+    return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  }
+  function addLog(tag, cls, msg){
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="log-time"></span><span class="log-tag"></span><span></span>';
+    li.children[0].textContent = nowTime();
+    li.children[1].textContent = tag; if(cls) li.children[1].classList.add(cls);
+    li.children[2].textContent = msg;
+    var log = $("log");
+    log.insertBefore(li, log.firstChild);
+    while(log.children.length > 30) log.removeChild(log.lastChild);
+  }
+
+  /* ───────── Clock ───────── */
+  function tick(){
+    var d = new Date();
+    $("clock").textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(function(n){ return String(n).padStart(2,"0"); }).join(":");
+    var days = ["일","월","화","수","목","금","토"];
+    $("dateline").textContent = d.getFullYear() + "년 " + (d.getMonth()+1) + "월 " + d.getDate() + "일 (" + days[d.getDay()] + ") · 서울";
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ───────── KPI + Flow ───────── */
+  function renderKPI(){
+    $("kpiFind").innerHTML  = products.filter(function(p){return p.stage!=="block";}).length + "<small>개</small>";
+    $("kpiPass").innerHTML  = products.filter(function(p){return score(p)>=80 && p.stage!=="block";}).length + "<small>개</small>";
+    $("kpiReady").innerHTML = products.filter(function(p){return p.stage==="ready";}).length + "<small>개</small>";
+    $("kpiBlock").innerHTML = products.filter(function(p){return p.stage==="block";}).length + "<small>개</small>";
+  }
+  function renderFlow(){
+    var flow = $("flow"); flow.innerHTML = "";
+    STAGES.forEach(function(s){
+      var cnt = products.filter(function(p){ return p.stage===s.id; }).length;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "flow-step" + (state.filter===s.id ? " active" : "");
+      b.setAttribute("aria-pressed", state.filter===s.id ? "true" : "false");
+      b.innerHTML = '<div class="fs-count"></div><div class="fs-name"></div><div class="fs-desc"></div>';
+      b.children[0].textContent = cnt;
+      b.children[1].textContent = s.name;
+      b.children[2].textContent = s.desc;
+      b.addEventListener("click", function(){
+        state.filter = (state.filter===s.id) ? "all" : s.id;
+        renderAll();
+      });
+      flow.appendChild(b);
+    });
+  }
+  function renderFilters(){
+    var defs = [{id:"all", name:"전체"}].concat(STAGES).concat([{id:"block", name:"중복 차단"}]);
+    var box = $("filters"); box.innerHTML = "";
+    defs.forEach(function(f){
+      var cnt = f.id==="all" ? products.length : products.filter(function(p){return p.stage===f.id;}).length;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (state.filter===f.id ? " on" : "");
+      b.textContent = f.name + " " + cnt;
+      b.addEventListener("click", function(){ state.filter = f.id; renderAll(); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ───────── Product list ───────── */
+  function nextStage(id){
+    var order = ["find","check","copy","ready","done"];
+    var i = order.indexOf(id);
+    return i >= 0 && i < order.length-1 ? order[i+1] : null;
+  }
+  function renderList(){
+    var list = $("plist"); list.innerHTML = "";
+    var q = state.query.trim().toLowerCase();
+    var items = products.filter(function(p){
+      if(state.filter !== "all" && p.stage !== state.filter) return false;
+      if(q && (p.name + " " + p.cat).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if(!items.length){
+      list.innerHTML = '<div class="empty">해당 조건의 상품이 없어요. 필터를 바꾸거나 새 상품을 추가해보세요.</div>';
+      return;
+    }
+    items.forEach(function(p){
+      var sc = score(p), blocked = p.stage === "block";
+      var card = document.createElement("article");
+      card.className = "prod" + (blocked ? " blocked" : "");
+
+      var checks = [
+        {label:"후기 " + fmt(p.reviews) + "개", pass:p.reviews>=10000, need:"후기 1만+"},
+        {label:"평점 " + p.rating.toFixed(1), pass:p.rating>=4.5, need:"평점 4.5+"},
+        {label:p.cat==="겨울·시즌" ? "시즌 수요 적합" : "시즌 보통", state:p.cat==="겨울·시즌" ? "pass" : "mid"},
+        {label:"가격 " + fmt(p.price) + "원", state:p.price<=50000 ? "pass" : "mid"}
+      ];
+      checks[0].state = checks[0].pass ? "pass" : "fail";
+      checks[1].state = checks[1].pass ? "pass" : "fail";
+      var checksHtml = checks.map(function(c){
+        var mark = c.state === "pass" ? "✓ " : (c.state === "fail" ? "✕ " : "· ");
+        return '<span class="check ' + (c.state === "mid" ? "" : c.state) + '">' + mark + c.label + '</span>';
+      }).join("");
+      var fillCls = sc >= 80 ? "" : (sc >= 55 ? " mid" : " low");
+      var nx = nextStage(p.stage);
+
+      card.innerHTML =
+        '<div class="prod-top">' +
+          '<div class="prod-emoji">' + p.emoji + '</div>' +
+          '<div class="prod-main">' +
+            '<div class="prod-name"></div>' +
+            '<div class="prod-meta"><span></span><span class="mono"></span><span class="mono"></span><span class="mono"></span></div>' +
+          '</div>' +
+          '<span class="stage-badge ' + (stageClass[p.stage]||"st-find") + '">' + (blocked ? "중복 차단" : stageName[p.stage]) + '</span>' +
+        '</div>' +
+        (blocked
+          ? '<p style="margin:10px 0 0;font-size:13px;color:var(--red);font-weight:600">이미 추천한 상품이라 자동 차단됐어요. (2026-11-29 추천 기록)</p>'
+          : '<div class="score-row"><div class="score-bar"><div class="score-fill' + fillCls + '" style="width:' + sc + '%"></div></div>' +
+            '<span class="score-num">' + sc + '점</span><span class="score-verdict" style="color:' + (sc>=80 ? "var(--teal)" : sc>=55 ? "var(--amber)" : "var(--red)") + '">' + verdict(sc) + '</span></div>' +
+            '<div class="checks">' + checksHtml + '</div>') +
+        '<div class="prod-actions"></div>';
+
+      card.querySelector(".prod-name").textContent = p.name;
+      var meta = card.querySelectorAll(".prod-meta span");
+      meta[0].textContent = p.cat;
+      meta[1].textContent = fmt(p.price) + "원";
+      meta[2].textContent = "★ " + p.rating.toFixed(1);
+      meta[3].textContent = "후기 " + fmt(p.reviews);
+
+      var actions = card.querySelector(".prod-actions");
+      function mkBtn(label, cls, fn, disabled){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "btn" + (cls ? " " + cls : "");
+        b.textContent = label; b.disabled = !!disabled;
+        b.addEventListener("click", fn);
+        actions.appendChild(b); return b;
+      }
+      if(!blocked && nx){
+        mkBtn(stageName[nx] + " 단계로 →", "primary", function(){
+          p.stage = nx;
+          addLog("이동", "", "‘" + p.name + "’ → " + stageName[nx] + " 단계로 이동");
+          if(nx === "done") addLog("게시", "green", "‘" + p.name + "’ 게시 완료로 표시했어요");
+          renderAll();
+        });
+      }
+      if(!blocked){
+        mkBtn("문구 만들기", "", function(){
+          $("copyProduct").value = String(p.id);
+          generateCopy();
+          document.querySelector('[aria-label="스레드 홍보 문구 생성기"]').scrollIntoView({behavior:"smooth", block:"start"});
+        });
+        mkBtn("제외", "ghost", function(){
+          products = products.filter(function(x){ return x.id !== p.id; });
+          addLog("제외", "red", "‘" + p.name + "’ 후보에서 제외했어요");
+          renderAll(); renderCopyOptions();
+        });
+      } else {
+        mkBtn("차단 해제", "", function(){
+          p.stage = "find";
+          addLog("해제", "amber", "‘" + p.name + "’ 중복 차단을 해제하고 발굴 단계로 돌렸어요");
+          renderAll(); renderCopyOptions();
+        });
+      }
+      list.appendChild(card);
+    });
+  }
+
+  /* ───────── Rules ───────── */
+  function renderRules(){
+    var box = $("rules"); box.innerHTML = "";
+    rules.forEach(function(r){
+      var row = document.createElement("div"); row.className = "rule";
+      row.innerHTML = '<div class="rule-body"><div class="rule-name"></div><div class="rule-desc"></div></div>';
+      row.children[0].children[0].textContent = r.name;
+      row.children[0].children[1].textContent = r.desc;
+      var sw = document.createElement("button");
+      sw.type = "button"; sw.className = "switch"; sw.setAttribute("role","switch");
+      sw.setAttribute("aria-checked", r.on ? "true" : "false");
+      sw.setAttribute("aria-label", r.name + " 켜기/끄기");
+      sw.addEventListener("click", function(){
+        r.on = !r.on;
+        sw.setAttribute("aria-checked", r.on ? "true" : "false");
+        addLog("규칙", r.on ? "" : "amber", "규칙 ‘" + r.name + "’ " + (r.on ? "켜짐" : "꺼짐"));
+      });
+      row.appendChild(sw);
+      box.appendChild(row);
+    });
+  }
+
+  /* ───────── Copy generator ───────── */
+  function renderCopyOptions(){
+    var sel = $("copyProduct"); var cur = sel.value;
+    sel.innerHTML = "";
+    products.filter(function(p){ return p.stage !== "block"; }).forEach(function(p){
+      var o = document.createElement("option");
+      o.value = String(p.id); o.textContent = p.name;
+      sel.appendChild(o);
+    });
+    if(cur && sel.querySelector('option[value="' + cur + '"]')) sel.value = cur;
+  }
+  var DISCLOSE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+  function generateCopy(){
+    var id = parseInt($("copyProduct").value, 10);
+    var p = products.filter(function(x){ return x.id === id; })[0];
+    if(!p){ $("toast").textContent = "먼저 상품을 선택해주세요."; return; }
+    var txt = "";
+    if(state.tone === "hook"){
+      txt = "출근길에 발 시려서 혼났으면, 이거 하나면 달라져요 🧤\n\n" +
+        "✔ " + p.name + "\n" +
+        "✔ 후기 " + fmt(p.reviews) + "개 · 평점 " + p.rating.toFixed(1) + " — 많이 산 데는 이유가 있죠\n" +
+        "✔ 지금 " + fmt(p.price) + "원, 겨울 다 지나고 사면 늦어요\n\n" +
+        "필요하신 분은 아래 링크에서 확인해보세요 👇\n[내 파트너스 링크 붙여넣기]\n\n" + DISCLOSE;
+    } else if(state.tone === "compare"){
+      txt = "작년 겨울이랑 비교하면 확실히 달라요.\n\n" +
+        "전에 쓰던 건 금방 식고, 금방 닳았거든요.\n" +
+        "이번에 바꾼 " + p.name + "은 체감이 다릅니다.\n\n" +
+        "· 평점 " + p.rating.toFixed(1) + " / 후기 " + fmt(p.reviews) + "개\n" +
+        "· 가격 " + fmt(p.price) + "원 — 이 정도면 부담 없는 수준\n\n" +
+        "고민 중이셨다면 비교해보시고 결정하세요 👇\n[내 파트너스 링크 붙여넣기]\n\n" + DISCLOSE;
+    } else {
+      txt = "오늘 아침, 버스 기다리면서 든 생각.\n\n" +
+        "\"왜 진작 안 샀지?\"\n\n" +
+        p.name + ", 별거 아닌 것 같은데 하루가 편해져요.\n" +
+        "후기 " + fmt(p.reviews) + "개가 괜히 쌓인 게 아니더라고요. (" + fmt(p.price) + "원)\n\n" +
+        "같은 불편 겪고 계시면 한번 보세요 👇\n[내 파트너스 링크 붙여넣기]\n\n" + DISCLOSE;
+    }
+    $("copyOut").value = txt;
+    $("toast").textContent = "";
+    addLog("문구", "", "‘" + p.name + "’ 홍보 문구를 만들었어요 (" + ({hook:"훅 먼저형", compare:"비교·체감형", story:"공감 스토리형"})[state.tone] + ")");
+    if(p.stage === "check" || p.stage === "find"){ p.stage = "copy"; renderAll(); renderCopyOptions(); $("copyProduct").value = String(p.id); }
+  }
+  $("genBtn").addEventListener("click", generateCopy);
+  $("toneRow").addEventListener("click", function(e){
+    var b = e.target.closest(".tone"); if(!b) return;
+    state.tone = b.dataset.tone;
+    document.querySelectorAll(".tone").forEach(function(t){ t.classList.toggle("on", t === b); });
+  });
+  $("copyBtn").addEventListener("click", function(){
+    var v = $("copyOut").value;
+    if(!v){ $("toast").textContent = "먼저 문구를 만들어주세요."; return; }
+    function done(){ $("toast").textContent = "✓ 복사됐어요. 스레드에 붙여넣고 링크만 내 파트너스 링크로 바꾸면 돼요."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(v).then(done, function(){ $("copyOut").select(); document.execCommand("copy"); done(); });
+    } else { $("copyOut").select(); document.execCommand("copy"); done(); }
+  });
+  $("toReadyBtn").addEventListener("click", function(){
+    var id = parseInt($("copyProduct").value, 10);
+    var p = products.filter(function(x){ return x.id === id; })[0];
+    if(!p || !$("copyOut").value){ $("toast").textContent = "먼저 문구를 만들어주세요."; return; }
+    p.stage = "ready";
+    addLog("대기", "green", "‘" + p.name + "’ 게시 대기 단계로 보냈어요");
+    $("toast").textContent = "✓ ‘" + p.name + "’을(를) 게시 대기로 보냈어요.";
+    renderAll(); renderCopyOptions(); $("copyProduct").value = String(p.id);
+  });
+
+  /* ───────── Add form ───────── */
+  $("addForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("fName").value.trim();
+    if(!name) return;
+    var dup = products.some(function(p){ return p.name === name; }) ||
+              name.indexOf("홈플래닛 초음파 가습기") !== -1;
+    var p = {
+      id: nextId++, emoji:"📦", name:name, cat:$("fCat").value,
+      price: parseInt($("fPrice").value, 10) || 0,
+      rating: parseFloat($("fRating").value) || 0,
+      reviews: parseInt($("fReviews").value, 10) || 0,
+      stage: dup ? "block" : "find"
+    };
+    products.unshift(p);
+    if(dup) addLog("차단", "red", "‘" + name + "’ 이미 추천한 상품이라 중복 차단됐어요");
+    else addLog("발굴", "", "새 후보 ‘" + name + "’ 추가 · 자동 채점 " + score(p) + "점 (" + verdict(score(p)) + ")");
+    e.target.reset();
+    state.filter = "all";
+    renderAll(); renderCopyOptions();
+  });
+
+  /* ───────── Search ───────── */
+  $("search").addEventListener("input", function(e){ state.query = e.target.value; renderList(); });
+
+  /* ───────── Auto toggle + run ───────── */
+  $("autoToggle").addEventListener("click", function(){
+    state.auto = !state.auto;
+    $("autoDot").className = "dot" + (state.auto ? " pulse" : " paused");
+    $("autoLabel").textContent = state.auto ? "자동화 실행 중" : "자동화 일시정지";
+    $("autoToggle").textContent = state.auto ? "일시정지" : "재개";
+    addLog("자동화", state.auto ? "green" : "amber", state.auto ? "자동화를 재개했어요" : "자동화를 일시정지했어요");
+  });
+  $("runBtn").addEventListener("click", function(){
+    if(state.running) return;
+    state.running = true;
+    var btn = $("runBtn"); btn.disabled = true; btn.textContent = "실행 중…";
+    var steps = [
+      function(){ addLog("발굴", "", "카테고리 베스트를 확인했어요. 새 후보 " + products.filter(function(p){return p.stage==="find";}).length + "개가 발굴 단계에 있어요"); },
+      function(){
+        var moved = 0;
+        products.forEach(function(p){ if(p.stage==="find" && score(p)>=55){ p.stage="check"; moved++; } });
+        addLog("검증", "", "발굴 상품을 채점했어요. 기준 통과 " + moved + "개가 검증 단계로 이동");
+        renderAll();
+      },
+      function(){
+        var moved = 0;
+        products.forEach(function(p){ if(p.stage==="check" && score(p)>=80){ p.stage="copy"; moved++; } });
+        addLog("문구", "", "검증 통과 " + moved + "개 상품이 문구 생성 단계로 이동했어요. 위 생성기에서 바로 만들 수 있어요");
+        renderAll(); renderCopyOptions();
+      },
+      function(){
+        addLog("완료", "green", "자동화 1회 실행이 끝났어요. 게시 대기 상품은 링크를 넣고 직접 게시해주세요");
+        btn.disabled = false; btn.textContent = "▶ 자동화 1회 실행"; state.running = false;
+        renderAll();
+      }
+    ];
+    steps.forEach(function(fn, i){ setTimeout(fn, 650 * (i + 1)); });
+  });
+
+  /* ───────── Chart (hand-authored SVG) ───────── */
+  function renderChart(){
+    var W = 680, H = 230, base = 190, top = 26, max = 250;
+    var bw = 44, gap = (W - 70) / chartData.length;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="최근 7일 링크 클릭과 구매 전환 막대·선 그래프" style="display:block">';
+    [0, 100, 200].forEach(function(v){
+      var y = base - (v / max) * (base - top);
+      s += '<line x1="46" y1="' + y + '" x2="' + (W - 8) + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+      s += '<text x="40" y="' + (y + 4) + '" font-size="10" fill="var(--ink3)" text-anchor="end">' + v + '</text>';
+    });
+    var pts = [];
+    chartData.forEach(function(d, i){
+      var cx = 62 + gap * i + bw / 2;
+      var bh = (d.click / max) * (base - top);
+      s += '<rect x="' + (62 + gap * i) + '" y="' + (base - bh) + '" width="' + bw + '" height="' + bh + '" rx="5" fill="var(--teal)" opacity="' + (i === chartData.length - 1 ? "1" : "0.78") + '"/>';
+      s += '<text x="' + cx + '" y="' + (base - bh - 7) + '" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="middle">' + d.click + '</text>';
+      s += '<text x="' + cx + '" y="' + (base + 18) + '" font-size="10.5" fill="var(--ink3)" text-anchor="middle">' + d.d + '</text>';
+      var py = base - (d.buy / 25) * (base - top);
+      pts.push(cx + "," + py);
+      s += '<text x="' + cx + '" y="' + (py - 10) + '" font-size="10.5" font-weight="700" fill="var(--amber)" text-anchor="middle">' + d.buy + '</text>';
+    });
+    s += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linejoin="round"/>';
+    pts.forEach(function(pt){ var xy = pt.split(","); s += '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="4" fill="var(--amber)" stroke="var(--surface)" stroke-width="2"/>'; });
+    s += '<line x1="46" y1="' + base + '" x2="' + (W - 8) + '" y2="' + base + '" stroke="var(--line2)" stroke-width="1.5"/>';
+    s += '</svg>';
+    $("chart").innerHTML = s;
+    var tc = chartData.reduce(function(a, d){ return a + d.click; }, 0);
+    var tb = chartData.reduce(function(a, d){ return a + d.buy; }, 0);
+    $("chartTotal").textContent = fmt(tc) + "회";
+    $("chartRate").textContent = (tb / tc * 100).toFixed(1) + "%";
+  }
+
+  /* ───────── Render all ───────── */
+  function renderAll(){ renderKPI(); renderFlow(); renderFilters(); renderList(); }
+  renderAll(); renderRules(); renderCopyOptions(); renderChart();
+  addLog("시작", "green", "대시보드가 열렸어요. 오늘 게시 대기 " + products.filter(function(p){return p.stage==="ready";}).length + "개, 중복 차단 " + products.filter(function(p){return p.stage==="block";}).length + "개");
+  addLog("발굴", "", "겨울 시즌 카테고리에서 후보를 확인했어요");
+})();
+</script>
+</body>
+</html>

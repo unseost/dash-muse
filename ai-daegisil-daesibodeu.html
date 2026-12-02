@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>AI 대기실 대시보드</title>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#F2F4F1; --surface:#FFFFFF; --surface2:#EAF0EC; --line:#DDE5DE; --text:#17201A; --muted:#6B7A6E; --faint:#9AA99E;
+  --teal:#0E7A67; --teal-light:#E6F4F0; --amber:#D97706; --amber-light:#FEF3C7; --rose:#BE3455; --rose-light:#FDE8EC; --blue:#2563EB; --blue-light:#EFF6FF;
+  --shadow:0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0E1310; --surface:#171E19; --surface2:#1E2821; --line:#2A352D; --text:#E8EDE9; --muted:#9AA99E; --faint:#6B7A6E; --teal-light:#132E28; --amber-light:#2E2208; --rose-light:#2E121A; --blue-light:#17233E; --shadow:0 1px 3px rgba(0,0,0,.3); }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}
+button,select,input{font:inherit;min-height:44px}
+button{cursor:pointer}
+
+/* WIDGET */
+.widget{display:none}
+html[data-hatch-view="widget"] .app{display:none}
+html[data-hatch-view="widget"] .widget{display:flex;flex-direction:column;justify-content:center;height:100vh;max-height:100vh;overflow:hidden;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.widget-top{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em;font-weight:700;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 4px rgba(34,197,94,.18);animation:pulse 1.8s infinite;flex-shrink:0}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.35)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.widget-num{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em;margin:6px 0 2px;white-space:nowrap}
+.widget-num small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+.widget-sub{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
+.widget-row{display:flex;gap:6px;margin-top:10px}
+.widget-chip{flex:1;background:var(--surface2);border-radius:10px;padding:7px 4px;text-align:center;min-width:0}
+.widget-chip b{display:block;font-size:15px;line-height:1}
+.widget-chip span{font-size:10px;color:var(--muted);white-space:nowrap;display:block;margin-top:3px}
+html[data-hatch-size="small"] .widget{padding:10px;justify-content:flex-start}
+html[data-hatch-size="small"] .widget-num{font-size:36px;margin:4px 0 1px}
+html[data-hatch-size="small"] .widget-num small{font-size:13px}
+html[data-hatch-size="small"] .widget-sub{font-size:11px;line-height:1.4}
+html[data-hatch-size="small"] .widget-row{margin-top:7px}
+html[data-hatch-size="small"] .widget-chip{padding:6px 2px}
+html[data-hatch-size="small"] .widget-chip b{font-size:13px}
+html[data-hatch-size="small"] .widget-chip span{font-size:9px}
+html[data-hatch-size="medium"] .widget{padding:12px 14px}
+html[data-hatch-size="medium"] .widget-num{font-size:38px}
+html[data-hatch-size="watch"] .widget, html[data-hatch-size="watch_round"] .widget{background:#000;color:#fff;border-color:#222;border-radius:999px;text-align:center;align-items:center}
+html[data-hatch-size="watch"] .widget-row, html[data-hatch-size="watch_round"] .widget-row{display:none}
+
+/* APP LAYOUT */
+.app{max-width:1180px;margin:0 auto;padding:18px 16px 36px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.title-block h1{margin:0;font-size:28px;line-height:1.05;letter-spacing:-.03em;font-weight:800}
+.title-block h1 span{color:var(--teal)}
+.title-block p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.5;max-width:560px}
+.clock-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);min-width:210px}
+.clock-time{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.clock-date{font-size:12px;color:var(--muted);margin-top:3px}
+.status-pill{display:flex;align-items:center;gap:7px;background:var(--teal-light);color:var(--teal);font-weight:700;font-size:12px;padding:7px 10px;border-radius:999px;white-space:nowrap}
+
+/* NOW CALLING - 전광판 */
+.calling-board{background:#101613;color:#EFFFF8;border-radius:20px;padding:18px;display:grid;grid-template-columns:1.15fr .85fr;gap:18px;overflow:hidden;position:relative;margin-bottom:14px;border:1px solid #1E2A22}
+.calling-board::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle, rgba(45,212,191,.28), transparent 65%)}
+.calling-label{font-size:11px;letter-spacing:.14em;font-weight:700;color:#7DD3C8;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.calling-main{display:flex;align-items:end;gap:16px;margin-top:10px;flex-wrap:wrap}
+.calling-num{font-size:72px;line-height:.9;font-weight:900;letter-spacing:-.05em}
+.calling-num em{font-style:normal;color:#2DD4BF}
+.calling-info b{font-size:18px;display:block}
+.calling-info span{color:#A7B8AD;font-size:13px;line-height:1.5;display:block;margin-top:4px}
+.calling-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{border:0;border-radius:999px;padding:0 16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn-primary{background:#14B8A6;color:#04211C}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{background:rgba(255,255,255,.09);color:#EFFFF8;border:1px solid rgba(255,255,255,.14)}
+.btn-light{background:var(--surface);color:var(--text);border:1px solid var(--line)}
+.btn-teal{background:var(--teal);color:white}
+.calling-side{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;position:relative;z-index:1}
+.calling-side h3{margin:0 0 10px;font-size:13px;color:#C7D6CC}
+.next-list{display:flex;flex-direction:column;gap:8px}
+.next-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border-radius:10px;padding:9px 10px;font-size:13px}
+.next-item b{font-size:13px}
+.next-item span{color:#8AA393;font-size:12px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;box-shadow:var(--shadow)}
+.stat-top{display:flex;justify-content:space-between;align-items:center}
+.stat-label{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted)}
+.stat-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:16px}
+.stat-value{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:8px;line-height:1}
+.stat-value small{font-size:13px;color:var(--muted);font-weight:600}
+.stat-foot{font-size:12px;color:var(--muted);margin-top:5px}
+.stat-foot strong{color:var(--teal)}
+
+/* MAIN GRID */
+.main-grid{display:grid;grid-template-columns:1.55fr .95fr;gap:14px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:16px 16px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-head h2{margin:0;font-size:16px;letter-spacing:-.02em}
+.card-head p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filter-btn{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;min-height:36px}
+.filter-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* SEAT MAP */
+.seat-legend{display:flex;gap:14px;flex-wrap:wrap;padding:0 16px 12px;font-size:12px;color:var(--muted)}
+.legend-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 16px}
+.seat{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface);position:relative;transition:.15s}
+.seat:hover{border-color:#B9CFC2;transform:translateY(-1px)}
+.seat-top{display:flex;justify-content:space-between;align-items:flex-start}
+.avatar{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;color:white;flex-shrink:0}
+.badge{font-size:11px;font-weight:700;padding:4px 7px;border-radius:999px;white-space:nowrap}
+.badge-wait{background:var(--amber-light);color:#92400E}
+.badge-live{background:var(--teal-light);color:var(--teal)}
+.badge-rest{background:var(--surface2);color:var(--muted)}
+.badge-done{background:var(--blue-light);color:var(--blue)}
+.seat h3{margin:10px 0 2px;font-size:14px;line-height:1.3}
+.seat p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.seat-meta{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:var(--faint)}
+.seat-meta b{color:var(--text)}
+
+/* QUEUE */
+.queue-list{display:flex;flex-direction:column}
+.queue-item{display:flex;gap:12px;padding:13px 16px;border-top:1px solid var(--line);align-items:center}
+.queue-item:first-child{border-top:0}
+.ticket{width:46px;height:46px;border-radius:12px;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+.ticket b{font-size:15px}
+.ticket span{font-size:9px;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-top:2px}
+.queue-item-main{flex:1;min-width:0}
+.queue-item-main b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue-item-main span{font-size:12px;color:var(--muted)}
+.queue-time{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.queue-time b{display:block;color:var(--text);font-size:13px}
+.prio{font-size:11px;font-weight:700;padding:3px 6px;border-radius:999px}
+.prio-high{background:var(--rose-light);color:var(--rose)}
+.prio-normal{background:var(--surface2);color:var(--muted)}
+
+/* FORM */
+.issue-form{padding:0 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:860px){ .issue-form{grid-template-columns:1fr} .issue-form #issueCustom{grid-column:auto!important} }
+.issue-form input,.issue-form select{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:0 12px;width:100%}
+.issue-form input::placeholder{color:var(--faint)}
+
+/* CHART + FEED */
+.chart-wrap{padding:4px 16px 16px}
+.bars{display:flex;align-items:end;gap:8px;height:110px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:end}
+.bar{width:100%;max-width:34px;border-radius:8px 8px 4px 4px;background:var(--teal);min-height:6px;position:relative}
+.bar.today{background:#F59E0B}
+.bar-col span{font-size:11px;color:var(--muted)}
+.bar-col b{font-size:11px}
+.feed{padding:0 16px 8px;display:flex;flex-direction:column}
+.feed-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.feed-item:first-child{border-top:0}
+.feed-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.feed-item time{margin-left:auto;font-size:11px;color:var(--faint);white-space:nowrap;padding-left:8px}
+.feed-item span{color:var(--muted)}
+.tips{margin:14px 0 0;background:var(--surface);border:1px dashed #B9CFC2;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.tips-icon{width:36px;height:36px;border-radius:10px;background:var(--teal);color:white;display:grid;place-items:center;flex-shrink:0;font-weight:800}
+.tips b{font-size:14px}
+.tips p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+.footer-note{margin-top:16px;text-align:center;font-size:12px;color:var(--faint);line-height:1.6;padding:0 8px}
+
+/* CONTROL BAR - 운영 컨트롤 */
+.control-bar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:var(--shadow);margin-bottom:14px}
+.control-bar-label{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted);margin-right:2px}
+.ctrl-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:0 14px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+.ctrl-btn.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ctrl-btn.warn{border-color:#FECACA;color:var(--rose)}
+.ctrl-btn:active{transform:scale(.98)}
+.ctrl-sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+.eta-box{margin-left:auto;background:var(--teal-light);color:var(--teal);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.4}
+.eta-box b{font-size:15px}
+.status-pill.paused{background:var(--amber-light);color:#92400E}
+.status-pill.paused .live-dot{background:#F59E0B;box-shadow:none;animation:none}
+
+/* QUEUE TOOLS */
+.queue-tools{padding:0 16px 12px;display:flex;gap:8px;flex-wrap:wrap}
+.queue-tools input{flex:1;min-width:140px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:0 14px}
+.queue-tools select{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:0 10px}
+.q-actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.q-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 10px;min-height:32px;font-size:12px;font-weight:700}
+.q-btn.call{background:var(--teal);color:#fff;border-color:var(--teal)}
+.q-btn.cancel{color:var(--rose)}
+.wait-bar{height:5px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:8px}
+.wait-bar i{display:block;height:100%;background:var(--teal);border-radius:999px}
+.seat-action{margin-top:10px;width:100%;border:1px solid var(--line);background:var(--surface2);border-radius:999px;min-height:34px;font-size:12px;font-weight:700;color:var(--text)}
+.seat-action:disabled{opacity:.45;cursor:default}
+.calling-board.flash{outline:3px solid #2DD4BF;outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#111814;color:#EFFFF8;padding:12px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100vw - 32px);text-align:center;line-height:1.4}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.share-box{width:100%;border:1px dashed var(--line);border-radius:12px;padding:12px;background:var(--surface2)}
+.share-box textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);padding:10px;font:inherit;font-size:13px;line-height:1.6;resize:vertical;min-height:110px}
+
+@media(max-width:860px){
+  .calling-board{grid-template-columns:1fr}
+  .calling-num{font-size:56px}
+  .main-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .seats{grid-template-columns:repeat(2,1fr)}
+  .issue-form{grid-template-columns:1fr}
+  .title-block h1{font-size:24px}
+  .clock-card{width:100%;justify-content:space-between}
+}
+@media(max-width:420px){ .seats{grid-template-columns:1fr 1fr;gap:8px} .seat{padding:10px} }
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+
+<!-- WIDGET VIEW -->
+<section class="widget" aria-label="AI 대기실 위젯">
+  <div class="widget-top"><span class="live-dot"></span> AI 대기실 · LIVE</div>
+  <div class="widget-num">8<small>명 대기 중</small></div>
+  <p class="widget-sub">지금 호출 <b style="color:var(--text)">A-042</b> · 평균 대기 8분 30초<br>다음 A-043 · A-044 · A-045</p>
+  <div class="widget-row">
+    <div class="widget-chip"><b>3</b><span>상담 중</span></div>
+    <div class="widget-chip"><b>124</b><span>오늘 완료</span></div>
+    <div class="widget-chip"><b>12</b><span>전체 좌석</span></div>
+  </div>
+</section>
+
+<!-- APP VIEW -->
+<div class="app">
+  <header class="topbar">
+    <div class="title-block">
+      <h1>AI <span>대기실</span> 대시보드</h1>
+      <p>스레드에서 유행하는 그 보드 — 내 AI 비서들이 지금 뭘 기다리고, 뭘 처리 중인지 한눈에 보는 현황판이에요.</p>
+    </div>
+    <div class="clock-card">
+      <div>
+        <div class="clock-time" id="clock">--:--:--</div>
+        <div class="clock-date" id="dateLine">불러오는 중</div>
+      </div>
+      <div class="status-pill" id="statusPill"><span class="live-dot"></span> <span id="statusText">운영 중</span></div>
+    </div>
+  </header>
+
+  <!-- 전광판 -->
+  <section class="calling-board" id="callingBoard" aria-label="현재 호출">
+    <div>
+      <div class="calling-label"><span class="live-dot"></span> NOW CALLING · 지금 호출 중</div>
+      <div class="calling-main">
+        <div class="calling-num"><em>A-</em><span id="callingNum">042</span></div>
+        <div class="calling-info">
+          <b id="callingName">운서역 님 — 썸네일 문구 다듬기</b>
+          <span id="callingDesc">1번 창구 · 글쓰기 AI가 맡았어요. 예상 소요 2분</span>
+        </div>
+      </div>
+      <div class="calling-actions">
+        <button class="btn btn-primary" id="callNextBtn">▶ 다음 번호 호출</button>
+        <button class="btn btn-ghost" id="completeBtn">✓ 현재 작업 완료</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('issueName').focus()">+ 대기표 발급</button>
+      </div>
+    </div>
+    <div class="calling-side">
+      <h3>다음 대기 순번</h3>
+      <div class="next-list" id="nextList"></div>
+      <p style="margin:10px 0 0;font-size:12px;color:#8AA393;line-height:1.5">호출하면 맨 위 순번이 전광판으로 올라가고, 좌석 상태도 함께 바뀌어요.</p>
+    </div>
+  </section>
+
+  <!-- 운영 컨트롤 -->
+  <section class="control-bar" aria-label="운영 컨트롤">
+    <span class="control-bar-label">운영 컨트롤</span>
+    <button class="ctrl-btn" id="pauseBtn" type="button">⏸ 일시정지</button>
+    <button class="ctrl-btn" id="autoBtn" type="button">↻ 자동 호출 OFF</button>
+    <button class="ctrl-btn" id="soundBtn" type="button">🔔 호출음 OFF</button>
+    <span class="ctrl-sep" aria-hidden="true"></span>
+    <button class="ctrl-btn" id="copyBtn" type="button">📋 현황 복사</button>
+    <button class="ctrl-btn" id="downloadBtn" type="button">⬇ 현황 저장</button>
+    <button class="ctrl-btn warn" id="resetBtn" type="button">↺ 초기화</button>
+    <div class="eta-box" id="etaBox">지금 발급하면 <b>약 16분</b> 뒤 호출 · 앞에 <b>8건</b></div>
+  </section>
+
+  <!-- KPI -->
+  <section class="stats" aria-label="요약 지표">
+    <article class="stat">
+      <div class="stat-top"><span class="stat-label">대기 중</span><span class="stat-icon" style="background:var(--amber-light)">⏳</span></div>
+      <div class="stat-value"><span id="statWaiting">8</span><small> 명</small></div>
+      <div class="stat-foot" id="statAvgFoot">평균 <strong>8분 30초</strong> 대기</div>
+    </article>
+    <article class="stat">
+      <div class="stat-top"><span class="stat-label">상담 · 처리 중</span><span class="stat-icon" style="background:var(--teal-light)">💬</span></div>
+      <div class="stat-value"><span id="statActive">3</span><small> 건</small></div>
+      <div class="stat-foot" id="statActiveFoot">창구 1 · 3 · 4번 가동 중</div>
+    </article>
+    <article class="stat">
+      <div class="stat-top"><span class="stat-label">오늘 완료</span><span class="stat-icon" style="background:var(--blue-light)">✓</span></div>
+      <div class="stat-value"><span id="statDone">124</span><small> 건</small></div>
+      <div class="stat-foot">어제보다 <strong>+18건</strong> · <span id="statDoneRate">처리율 94%</span></div>
+    </article>
+    <article class="stat">
+      <div class="stat-top"><span class="stat-label">좌석 점유율</span><span class="stat-icon" style="background:var(--rose-light)">◉</span></div>
+      <div class="stat-value"><span id="statOcc">75</span><small>%</small></div>
+      <div class="stat-foot" id="statOccFoot">12석 중 9석 사용 중</div>
+    </article>
+  </section>
+
+  <div class="main-grid">
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <!-- 좌석 현황 -->
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2>대기실 좌석 현황</h2>
+            <p>AI 비서별로 지금 무슨 일을 맡았는지 보여줘요. 필터로 상태별 확인이 가능해요.</p>
+          </div>
+          <div class="filters" role="tablist" aria-label="상태 필터">
+            <button class="filter-btn active" data-filter="all">전체</button>
+            <button class="filter-btn" data-filter="wait">대기 중</button>
+            <button class="filter-btn" data-filter="live">처리 중</button>
+            <button class="filter-btn" data-filter="rest">휴식</button>
+          </div>
+        </div>
+        <div class="seat-legend">
+          <span><i class="legend-dot" style="background:#F59E0B"></i>대기 중</span>
+          <span><i class="legend-dot" style="background:#0E7A67"></i>처리 중</span>
+          <span><i class="legend-dot" style="background:#CBD5E1"></i>휴식 · 충전</span>
+          <span><i class="legend-dot" style="background:#2563EB"></i>완료 대기</span>
+        </div>
+        <div class="seats" id="seats"></div>
+      </section>
+
+      <!-- 차트 -->
+      <section class="card">
+        <div class="card-head">
+          <div><h2>시간대별 대기 인원</h2><p>오늘 9시부터 16시까지, 한 시간 단위 집계예요.</p></div>
+          <span style="font-size:12px;font-weight:700;background:var(--amber-light);color:#92400E;padding:6px 9px;border-radius:999px">피크 14시 · 9명</span>
+        </div>
+        <div class="chart-wrap">
+          <div class="bars" id="bars"></div>
+          <p style="margin:10px 0 0;font-size:12px;color:var(--muted);line-height:1.6">오후 2–4시에 요청이 몰리는 패턴이에요. 급한 건은 우선순위를 높여서 발급하면 평균보다 빨리 불려요.</p>
+        </div>
+      </section>
+
+      <div class="tips">
+        <div class="tips-icon">!</div>
+        <div>
+          <b>새로 들어간 기능, 이렇게 쓰세요</b>
+          <p><b style="color:var(--text)">자동 호출</b>을 켜면 8초마다 다음 순번이 알아서 불리고, <b style="color:var(--text)">호출음</b>을 켜면 띵동 소리가 나요. 대기 순번표에서는 <b style="color:var(--text)">바로 호출 · 취소</b>가 되고, 검색으로 특정 대기표만 찾을 수 있어요. 급한 일은 발급할 때 <b style="color:var(--text)">우선</b>으로 뽑으면 맨 앞으로 올라가요.</p>
+        </div>
+      </div>
+
+      <!-- 스레드 공유 -->
+      <section class="card" style="padding:16px">
+        <h2 style="margin:0;font-size:16px">스레드에 올릴 현황 글</h2>
+        <p style="margin:6px 0 12px;font-size:13px;color:var(--muted);line-height:1.6">지금 숫자로 자동 생성돼요. 복사해서 스레드에 바로 붙여넣으세요.</p>
+        <div class="share-box">
+          <textarea id="shareText" readonly aria-label="스레드 공유 문구"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="btn btn-teal" id="shareCopyBtn" type="button" style="min-height:40px">문구 복사하기</button>
+            <button class="btn btn-light" id="shareRefreshBtn" type="button" style="min-height:40px">지금 현황으로 새로고침</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <!-- 대기열 -->
+      <section class="card">
+        <div class="card-head">
+          <div><h2>대기 순번표</h2><p id="queueHint">호출 대기 중인 목록이에요.</p></div>
+          <span id="queueCount" style="font-weight:800;font-size:14px;background:var(--surface2);padding:6px 10px;border-radius:999px">8명</span>
+        </div>
+        <div class="queue-tools">
+          <input id="queueSearch" type="search" placeholder="대기표 검색 — 이름이나 할 일" aria-label="대기표 검색">
+          <select id="queueSort" aria-label="정렬 방식">
+            <option value="order">접수순</option>
+            <option value="prio">우선순</option>
+          </select>
+        </div>
+        <div class="queue-list" id="queueList"></div>
+        <div style="border-top:1px solid var(--line);margin-top:4px;padding-top:14px">
+          <div style="padding:0 16px 10px"><b style="font-size:14px">새 대기표 발급</b><span style="display:block;font-size:12px;color:var(--muted);margin-top:3px">할 일을 직접 적어도 되고, 아래 목록에서 골라도 돼요. 우선으로 뽑으면 맨 앞으로 가요.</span></div>
+          <form class="issue-form" id="issueForm">
+            <input id="issueName" placeholder="이름 (예: 운서역)" autocomplete="off" maxlength="12">
+            <select id="issuePrio" aria-label="우선순위">
+              <option value="normal">일반 순번</option>
+              <option value="high">우선 — 맨 앞으로</option>
+            </select>
+            <input id="issueCustom" placeholder="할 일 직접 입력 (비우면 아래 선택 사용)" autocomplete="off" maxlength="28" style="grid-column:1/-1">
+            <select id="issueTask">
+              <option value="글쓰기">글쓰기 · 문구 다듬기</option>
+              <option value="이미지">이미지 만들기</option>
+              <option value="요약">요약 · 정리</option>
+              <option value="번역">번역</option>
+              <option value="코딩">코딩 도움</option>
+              <option value="리서치">자료 조사</option>
+            </select>
+            <button class="btn btn-teal" type="submit" style="min-height:44px">발급하기</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 활동 피드 -->
+      <section class="card">
+        <div class="card-head"><div><h2>실시간 활동</h2><p>방금 일어난 일들이에요.</p></div></div>
+        <div class="feed" id="feed">
+          <div class="feed-item"><span class="feed-dot" style="background:#0E7A67"></span><div><b>A-042 호출</b> <span>— 1번 창구로 안내했어요</span></div><time>방금</time></div>
+          <div class="feed-item"><span class="feed-dot" style="background:#2563EB"></span><div><b>A-041 완료</b> <span>— 미리캔버스 설명문 3줄 완성</span></div><time>2분 전</time></div>
+          <div class="feed-item"><span class="feed-dot" style="background:#F59E0B"></span><div><b>A-045 발급</b> <span>— 쿠팡 문구 초안 요청이 들어왔어요</span></div><time>5분 전</time></div>
+          <div class="feed-item"><span class="feed-dot" style="background:#94A3B8"></span><div><b>이미지 AI 휴식 종료</b> <span>— 다시 대기 중으로 복귀</span></div><time>9분 전</time></div>
+          <div class="feed-item"><span class="feed-dot" style="background:#0E7A67"></span><div><b>A-040 완료</b> <span>— 스레드 글 280자 요약</span></div><time>12분 전</time></div>
+        </div>
+      </section>
+
+      <!-- 창구 안내 -->
+      <section class="card" style="padding:16px">
+        <h2 style="margin:0;font-size:16px">창구 안내</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+          <div style="background:var(--surface2);border-radius:12px;padding:12px"><b style="font-size:13px">1번 · 글쓰기</b><span style="display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5">캡션, 상품 설명, 스레드 글</span></div>
+          <div style="background:var(--surface2);border-radius:12px;padding:12px"><b style="font-size:13px">2번 · 이미지</b><span style="display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5">썸네일, 배경, 일러스트</span></div>
+          <div style="background:var(--surface2);border-radius:12px;padding:12px"><b style="font-size:13px">3번 · 요약/번역</b><span style="display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5">긴 글 압축, 메일 정리</span></div>
+          <div style="background:var(--surface2);border-radius:12px;padding:12px"><b style="font-size:13px">4번 · 리서치</b><span style="display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5">가격 비교, 자료 찾기</span></div>
+        </div>
+        <p style="margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.6">메일로 이 페이지를 받고 싶다고 하셨죠 — 이 대시보드 링크를 메일에 담아 보내면 폰에서도 그대로 열려요. 위젯으로도 홈 화면에 붙여둘 수 있어요.</p>
+      </section>
+    </div>
+  </div>
+
+  <p class="footer-note">AI 대기실 대시보드 · 운서역님용 현황판이에요. 호출 · 발급 · 취소 · 자동 호출은 이 화면 안에서 바로 동작해요.<br>현황 복사나 현황 저장을 누르면 지금 숫자를 그대로 스레드 글 / 텍스트 파일로 가져갈 수 있어요.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const initialSeats=[
+  {id:1,name:"글쓰기 비서",role:"캡션 · 상품 설명",status:"live",color:"#0E7A67",initial:"글",task:"A-042 처리 중",time:"2분 남음"},
+  {id:2,name:"이미지 디자이너",role:"썸네일 · 배경",status:"wait",color:"#7C3AED",initial:"이",task:"대기 1순위",time:"곧 호출"},
+  {id:3,name:"요약 요정",role:"긴 글 압축",status:"live",color:"#2563EB",initial:"요",task:"메일 12통 요약 중",time:"1분 남음"},
+  {id:4,name:"번역가",role:"한 ↔ 영 번역",status:"wait",color:"#0891B2",initial:"번",task:"대기 중",time:"—"},
+  {id:5,name:"코딩 파트너",role:"오류 수정 · 설명",status:"rest",color:"#64748B",initial:"코",task:"충전 중",time:"10분 후 복귀"},
+  {id:6,name:"리서처",role:"자료 조사 · 비교",status:"live",color:"#B45309",initial:"리",task:"가습기 가격 비교 중",time:"3분 남음"},
+  {id:7,name:"영상 편집자",role:"릴스 자막 · 컷",status:"wait",color:"#BE3455",initial:"영",task:"대기 중",time:"—"},
+  {id:8,name:"일정 비서",role:"캘린더 · 알림",status:"wait",color:"#0F766E",initial:"일",task:"대기 중",time:"—"},
+  {id:9,name:"아이디어 뱅크",role:"주제 추천",status:"rest",color:"#475569",initial:"아",task:"휴식 중",time:"—"},
+  {id:10,name:"검수 담당",role:"오타 · 톤 체크",status:"wait",color:"#9333EA",initial:"검",task:"대기 중",time:"—"},
+  {id:11,name:"SNS 매니저",role:"스레드 · 인스타",status:"wait",color:"#EA580C",initial:"S",task:"대기 중",time:"—"},
+  {id:12,name:"데이터 정리",role:"표 · 파일 정리",status:"wait",color:"#334155",initial:"데",task:"대기 중",time:"—"},
+];
+const initialQueue=[
+  {num:43,name:"운서역",task:"이미지 배경 교체",prio:"normal"},
+  {num:44,name:"운서역",task:"스레드 글 다듬기",prio:"high"},
+  {num:45,name:"운서역",task:"쿠팡 문구 초안",prio:"normal"},
+  {num:46,name:"운서역",task:"메일 요약",prio:"normal"},
+  {num:47,name:"운서역",task:"썸네일 3안",prio:"normal"},
+  {num:48,name:"운서역",task:"가격 비교표",prio:"normal"},
+  {num:49,name:"운서역",task:"릴스 자막",prio:"normal"},
+  {num:50,name:"운서역",task:"아이디어 5개",prio:"normal"},
+];
+let seatsData=JSON.parse(JSON.stringify(initialSeats));
+let queue=JSON.parse(JSON.stringify(initialQueue));
+let calling={num:42,name:"운서역 님 — 썸네일 문구 다듬기",desc:"1번 창구 · 글쓰기 AI가 맡았어요. 예상 소요 2분"};
+let doneCount=124, cancelledCount=0, nextTicket=51;
+let isPaused=false, autoMode=false, soundOn=false, autoTimer=null, currentFilter='all', audioCtx=null;
+
+function windowForTask(task){
+  if(task.includes('가격')||task.includes('비교')||task.includes('리서치')||task.includes('조사')) return {n:4,label:'4번 창구 · 리서처'};
+  if(task.includes('이미지')||task.includes('썸네일')||task.includes('영상')||task.includes('릴스')) return {n:2,label:'2번 창구 · 이미지 AI'};
+  if(task.includes('요약')||task.includes('메일')||task.includes('번역')) return {n:3,label:'3번 창구 · 요약/번역 AI'};
+  if(task.includes('코딩')) return {n:1,label:'1번 창구 · 글쓰기 AI'};
+  return {n:1,label:'1번 창구 · 글쓰기 AI'};
+}
+function etaForIndex(i){ return (i+1)*2; }
+function fmtTicket(n){ return 'A-'+String(n).padStart(3,'0'); }
+
+const seatsEl=document.getElementById('seats');
+const queueEl=document.getElementById('queueList');
+const nextListEl=document.getElementById('nextList');
+const toastEl=document.getElementById('toast');
+let toastTimer=null;
+function showToast(msg){
+  toastEl.textContent=msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600);
+}
+function beep(){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const t=audioCtx.currentTime;
+    [880,1174].forEach((f,i)=>{
+      const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type='sine'; o.frequency.value=f; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001,t+i*0.18); g.gain.exponentialRampToValueAtTime(0.18,t+i*0.18+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.18+0.22);
+      o.start(t+i*0.18); o.stop(t+i*0.18+0.25);
+    });
+  }catch(e){}
+}
+function badgeText(s){return s==='live'?'처리 중':s==='wait'?'대기 중':s==='rest'?'휴식 중':'완료'}
+function badgeClass(s){return s==='live'?'badge-live':s==='wait'?'badge-wait':s==='rest'?'badge-rest':'badge-done'}
+
+function syncStats(){
+  const live=seatsData.filter(s=>s.status==='live').length;
+  const used=seatsData.filter(s=>s.status!=='rest').length;
+  const occ=Math.round(used/seatsData.length*100);
+  document.getElementById('statWaiting').textContent=queue.length;
+  document.getElementById('statActive').textContent=live;
+  document.getElementById('statDone').textContent=doneCount;
+  document.getElementById('statOcc').textContent=occ;
+  document.getElementById('statOccFoot').textContent=seatsData.length+'석 중 '+used+'석 사용 중';
+  const avgMin=queue.length? Math.round(queue.reduce((a,_,i)=>a+etaForIndex(i),0)/queue.length) : 0;
+  document.getElementById('statAvgFoot').innerHTML=queue.length? '평균 <strong>'+avgMin+'분</strong> 대기 · 건당 약 2분' : '대기 없음';
+  const winNums=[...new Set(seatsData.filter(s=>s.status==='live').map(s=>{ if(s.id===1)return 1; if(s.id===2||s.id===7)return 2; if(s.id===3||s.id===4)return 3; return 4; }))].sort();
+  document.getElementById('statActiveFoot').textContent=live? ('창구 '+winNums.join(' · ')+'번 가동 중') : '가동 중인 창구 없음';
+  const total=doneCount+queue.length+cancelledCount;
+  document.getElementById('statDoneRate').textContent='처리율 '+(total? Math.round(doneCount/total*100):100)+'%';
+  const etaBox=document.getElementById('etaBox');
+  if(queue.length===0) etaBox.innerHTML='지금 발급하면 <b>바로 호출</b> 가능해요';
+  else etaBox.innerHTML='지금 발급하면 <b>약 '+(queue.length*2)+'분</b> 뒤 호출 · 앞에 <b>'+queue.length+'건</b>';
+  renderShare();
+}
+function renderSeats(){
+  const list=seatsData.filter(s=>currentFilter==='all'||s.status===currentFilter);
+  seatsEl.innerHTML=list.map(s=>{
+    let btn='';
+    if(s.status==='rest') btn='<button class="seat-action" data-seat-action="'+s.id+'">복귀시키기</button>';
+    else if(s.status==='wait') btn='<button class="seat-action" data-seat-action="'+s.id+'">휴식 보내기</button>';
+    else if(s.status==='live') btn='<button class="seat-action" disabled>처리 중 — 완료하면 비워져요</button>';
+    return '<article class="seat"><div class="seat-top"><div class="avatar" style="background:'+s.color+'">'+s.initial+'</div><span class="badge '+badgeClass(s.status)+'">'+badgeText(s.status)+'</span></div><h3>'+s.name+'</h3><p>'+s.role+'</p><div class="seat-meta"><span>'+s.task+'</span><b>'+s.time+'</b></div>'+btn+'</article>';
+  }).join('') || '<p style="grid-column:1/-1;color:var(--muted);font-size:13px;padding:8px 0">해당 상태인 비서가 없어요.</p>';
+  seatsEl.querySelectorAll('[data-seat-action]').forEach(b=>b.addEventListener('click',()=>{
+    const s=seatsData.find(x=>x.id==b.dataset.seatAction); if(!s) return;
+    if(s.status==='rest'){ s.status='wait'; s.task='대기 중'; s.time='—'; addFeed(s.name+' 복귀','다시 대기 중으로 돌아왔어요'); showToast(s.name+' 복귀했어요'); }
+    else if(s.status==='wait'){ s.status='rest'; s.task='휴식 중'; s.time='—'; addFeed(s.name+' 휴식','잠시 쉬러 갔어요'); showToast(s.name+' 휴식 중으로 바꿨어요'); }
+    renderSeats(); syncStats();
+  }));
+}
+function sortedQueue(){
+  const q=[...queue];
+  if(document.getElementById('queueSort').value==='prio') q.sort((a,b)=>(a.prio==='high'?0:1)-(b.prio==='high'?0:1));
+  return q;
+}
+function renderQueue(){
+  const keyword=(document.getElementById('queueSearch').value||'').trim().toLowerCase();
+  const display=sortedQueue();
+  const filtered=display.filter(q=>!keyword || (q.name+' '+q.task).toLowerCase().includes(keyword));
+  if(!queue.length){
+    queueEl.innerHTML='<p style="padding:16px;color:var(--muted);font-size:13px;line-height:1.6">대기 중인 순번이 없어요. 아래에서 새 대기표를 발급해보세요.</p>';
+  } else if(!filtered.length){
+    queueEl.innerHTML='<p style="padding:16px;color:var(--muted);font-size:13px">검색 결과가 없어요. 다른 단어로 검색해보세요.</p>';
+  } else {
+    queueEl.innerHTML=filtered.map(q=>{
+      const realIdx=queue.findIndex(x=>x.num===q.num);
+      const eta=etaForIndex(realIdx);
+      const pct=Math.max(12, 100-realIdx*11);
+      return '<div class="queue-item"><div class="ticket"><b>'+fmtTicket(q.num)+'</b><span>TICKET</span></div><div class="queue-item-main"><b>'+q.name+' — '+q.task+'</b><span>'+(realIdx===0?'다음 호출 예정':(realIdx+1)+'번째 대기')+' · '+windowForTask(q.task).n+'번 창구 · 예상 '+eta+'분 뒤</span><div class="wait-bar"><i style="width:'+pct+'%"></i></div><div class="q-actions"><button class="q-btn call" data-call="'+q.num+'">바로 호출</button><button class="q-btn" data-up="'+q.num+'">맨 앞으로</button><button class="q-btn cancel" data-cancel="'+q.num+'">취소</button></div></div><div style="display:flex;flex-direction:column;align-items:end;gap:5px"><span class="prio '+(q.prio==='high'?'prio-high':'prio-normal')+'">'+(q.prio==='high'?'우선':'일반')+'</span><span class="queue-time">대기 <b>'+eta+'분</b></span></div></div>';
+    }).join('');
+  }
+  queueEl.querySelectorAll('[data-call]').forEach(b=>b.addEventListener('click',()=>callSpecific(Number(b.dataset.call))));
+  queueEl.querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>cancelTicket(Number(b.dataset.cancel))));
+  queueEl.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>{
+    const idx=queue.findIndex(x=>x.num==b.dataset.up); if(idx<=0) return;
+    const [item]=queue.splice(idx,1); queue.unshift(item); renderQueue(); syncStats(); showToast(fmtTicket(item.num)+'을 맨 앞으로 올렸어요');
+  }));
+  document.getElementById('queueCount').textContent=queue.length+'명';
+  document.getElementById('queueHint').textContent=queue.length? '총 '+queue.length+'건 · 바로 호출 / 맨 앞으로 / 취소가 돼요.' : '대기 중인 건이 없어요. 아래에서 발급해보세요.';
+  nextListEl.innerHTML=queue.slice(0,3).map((q,i)=>'<div class="next-item"><b>'+fmtTicket(q.num)+' · '+q.task+'</b><span>'+etaForIndex(i)+'분 대기</span></div>').join('') || '<div class="next-item"><span>대기 없음</span></div>';
+  syncStats();
+}
+function addFeed(title,desc){
+  const feed=document.getElementById('feed');
+  const el=document.createElement('div'); el.className='feed-item';
+  el.innerHTML='<span class="feed-dot" style="background:#0E7A67"></span><div><b></b> <span></span></div><time>방금</time>';
+  el.querySelector('b').textContent=title; el.querySelector('span').textContent='— '+desc;
+  feed.prepend(el);
+  while(feed.children.length>12) feed.removeChild(feed.lastChild);
+}
+function updateCalling(flash){
+  document.getElementById('callingNum').textContent=String(calling.num).padStart(3,'0');
+  document.getElementById('callingName').textContent=calling.name;
+  document.getElementById('callingDesc').textContent=calling.desc;
+  if(flash){ const b=document.getElementById('callingBoard'); b.classList.add('flash'); setTimeout(()=>b.classList.remove('flash'),900); }
+}
+function callItem(item){
+  calling={num:item.num,name:item.name+' 님 — '+item.task,desc:windowForTask(item.task).label+'가 맡았어요. 예상 소요 2분'};
+  updateCalling(true); beep();
+  addFeed(fmtTicket(item.num)+' 호출', item.task+' — 창구로 안내했어요');
+  showToast(fmtTicket(item.num)+' 호출했어요 — '+item.task);
+}
+function callNext(){
+  if(isPaused){ showToast('일시정지 중이에요. 먼저 재개해주세요'); return false; }
+  if(!queue.length){ addFeed('호출 실패','대기 중인 순번이 없어요'); showToast('대기 중인 순번이 없어요'); return false; }
+  const next=queue.shift(); callItem(next); renderQueue(); return true;
+}
+function callSpecific(num){
+  if(isPaused){ showToast('일시정지 중이에요. 먼저 재개해주세요'); return; }
+  const idx=queue.findIndex(q=>q.num===num); if(idx<0) return;
+  const [item]=queue.splice(idx,1); callItem(item); renderQueue();
+}
+function cancelTicket(num){
+  const idx=queue.findIndex(q=>q.num===num); if(idx<0) return;
+  const [item]=queue.splice(idx,1); cancelledCount++;
+  addFeed(fmtTicket(item.num)+' 취소', item.task+' — 대기에서 뺐어요');
+  showToast(fmtTicket(item.num)+' 취소했어요'); renderQueue();
+}
+function buildShareText(){
+  const now=new Date();
+  const dateStr=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
+  const next=queue.slice(0,3).map(q=>fmtTicket(q.num)).join(' · ')||'없음';
+  return '🤖 AI 대기실 현황 ('+dateStr+')\n\n지금 호출: '+fmtTicket(calling.num)+' — '+calling.name+'\n대기 중: '+queue.length+'건 · 처리 중: '+seatsData.filter(s=>s.status==='live').length+'건 · 오늘 완료: '+doneCount+'건\n다음 순번: '+next+'\n\n할 일이 생길 때마다 대기표 뽑아서 순서대로 처리 중이에요. 이 맛에 대시보드 봅니다 ㅋㅋ\n\n#AI대기실 #AI비서 #스레드';
+}
+function renderShare(){ const el=document.getElementById('shareText'); if(el) el.value=buildShareText(); }
+async function copyText(text,msg){
+  try{ await navigator.clipboard.writeText(text); showToast(msg); }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); showToast(msg); }catch(_){ showToast('복사가 안 됐어요. 아래 문구를 직접 복사해주세요'); }
+    ta.remove();
+  }
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); currentFilter=btn.dataset.filter; renderSeats();
+  });
+});
+document.getElementById('callNextBtn').addEventListener('click',callNext);
+document.getElementById('completeBtn').addEventListener('click',()=>{
+  if(calling.name==='현재 호출 없음'){ showToast('완료할 호출이 없어요'); return; }
+  doneCount++;
+  addFeed(fmtTicket(calling.num)+' 완료', (calling.name.split('—')[1]||'작업').trim());
+  showToast(fmtTicket(calling.num)+' 완료 · 오늘 '+doneCount+'건');
+  if(queue.length && !isPaused){ callNext(); }
+  else if(!queue.length){ calling={num:calling.num,name:'현재 호출 없음',desc:'대기표가 새로 들어오면 여기에 표시돼요.'}; updateCalling(false); renderQueue(); }
+  else { renderQueue(); }
+});
+document.getElementById('issueForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=document.getElementById('issueName').value.trim()||'운서역';
+  const custom=document.getElementById('issueCustom').value.trim();
+  const taskSel=document.getElementById('issueTask');
+  const taskLabel=taskSel.options[taskSel.selectedIndex].text;
+  const task=custom || (taskLabel.split('·')[0].trim()+' 요청');
+  const prio=document.getElementById('issuePrio').value;
+  const item={num:nextTicket,name,task,prio};
+  if(prio==='high') queue.unshift(item); else queue.push(item);
+  addFeed(fmtTicket(nextTicket)+' 발급', name+' — '+task+(prio==='high'?' (우선)':''));
+  showToast(fmtTicket(nextTicket)+' 발급 완료'+(prio==='high'?' · 맨 앞으로 넣었어요':' · 예상 '+etaForIndex(queue.findIndex(q=>q.num===nextTicket))+'분 뒤 호출'));
+  nextTicket++;
+  document.getElementById('issueName').value=''; document.getElementById('issueCustom').value=''; document.getElementById('issuePrio').value='normal';
+  renderQueue();
+});
+document.getElementById('queueSearch').addEventListener('input',renderQueue);
+document.getElementById('queueSort').addEventListener('change',renderQueue);
+
+// Control bar
+const pauseBtn=document.getElementById('pauseBtn');
+pauseBtn.addEventListener('click',()=>{
+  isPaused=!isPaused;
+  pauseBtn.textContent=isPaused?'▶ 다시 시작':'⏸ 일시정지'; pauseBtn.classList.toggle('on',isPaused);
+  document.getElementById('statusText').textContent=isPaused?'일시정지':'운영 중';
+  document.getElementById('statusPill').classList.toggle('paused',isPaused);
+  if(isPaused && autoTimer){ clearInterval(autoTimer); autoTimer=null; autoMode=false; const ab=document.getElementById('autoBtn'); ab.textContent='↻ 자동 호출 OFF'; ab.classList.remove('on'); }
+  showToast(isPaused?'운영을 일시정지했어요':'운영을 다시 시작했어요');
+  addFeed(isPaused?'운영 일시정지':'운영 재개', isPaused?'호출이 잠시 멈췄어요':'다시 호출을 시작해요');
+});
+const autoBtn=document.getElementById('autoBtn');
+autoBtn.addEventListener('click',()=>{
+  if(!autoMode && isPaused){ showToast('일시정지 중에는 자동 호출을 켤 수 없어요'); return; }
+  autoMode=!autoMode;
+  autoBtn.textContent=autoMode?'↻ 자동 호출 ON · 8초':'↻ 자동 호출 OFF'; autoBtn.classList.toggle('on',autoMode);
+  if(autoMode){ showToast('자동 호출 켰어요 — 8초마다 다음 순번을 불러요'); autoTimer=setInterval(()=>{ if(!queue.length){ autoBtn.click(); showToast('대기가 비어서 자동 호출을 껐어요'); return; } callNext(); },8000); if(queue.length) callNext(); }
+  else { clearInterval(autoTimer); autoTimer=null; showToast('자동 호출 껐어요'); }
+});
+const soundBtn=document.getElementById('soundBtn');
+soundBtn.addEventListener('click',()=>{
+  soundOn=!soundOn; soundBtn.textContent=soundOn?'🔔 호출음 ON':'🔔 호출음 OFF'; soundBtn.classList.toggle('on',soundOn);
+  if(soundOn){ showToast('호출음을 켰어요'); beep(); } else showToast('호출음을 껐어요');
+});
+document.getElementById('copyBtn').addEventListener('click',()=>copyText(buildShareText(),'현황을 복사했어요 — 스레드에 붙여넣으세요'));
+document.getElementById('shareCopyBtn').addEventListener('click',()=>copyText(buildShareText(),'스레드 문구를 복사했어요'));
+document.getElementById('shareRefreshBtn').addEventListener('click',()=>{ renderShare(); showToast('지금 현황으로 새로고쳤어요'); });
+document.getElementById('downloadBtn').addEventListener('click',()=>{
+  const blob=new Blob([buildShareText()+'\n\n— 대기 목록 —\n'+queue.map((q,i)=>fmtTicket(q.num)+' '+q.name+' — '+q.task+' (예상 '+etaForIndex(i)+'분)').join('\n')],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='AI대기실-현황.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  showToast('현황 파일을 저장했어요');
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  seatsData=JSON.parse(JSON.stringify(initialSeats)); queue=JSON.parse(JSON.stringify(initialQueue));
+  calling={num:42,name:"운서역 님 — 썸네일 문구 다듬기",desc:"1번 창구 · 글쓰기 AI가 맡았어요. 예상 소요 2분"};
+  doneCount=124; cancelledCount=0; nextTicket=51;
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; autoMode=false; autoBtn.textContent='↻ 자동 호출 OFF'; autoBtn.classList.remove('on'); }
+  isPaused=false; pauseBtn.textContent='⏸ 일시정지'; pauseBtn.classList.remove('on'); document.getElementById('statusText').textContent='운영 중'; document.getElementById('statusPill').classList.remove('paused');
+  document.getElementById('queueSearch').value=''; document.getElementById('queueSort').value='order';
+  updateCalling(false); renderSeats(); renderQueue(); addFeed('보드 초기화','처음 상태로 되돌렸어요'); showToast('처음 상태로 초기화했어요');
+});
+
+const chartData=[{h:'9시',v:3},{h:'10시',v:5},{h:'11시',v:4},{h:'12시',v:7},{h:'13시',v:6},{h:'14시',v:9,today:true},{h:'15시',v:8},{h:'16시',v:5}];
+document.getElementById('bars').innerHTML=chartData.map(d=>'<div class="bar-col"><b>'+d.v+'명</b><div class="bar '+(d.today?'today':'')+'" style="height:'+(d.v*10)+'px"></div><span>'+d.h+'</span></div>').join('');
+
+function tick(){
+  const now=new Date();
+  const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const dateFmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  document.getElementById('clock').textContent=fmt.format(now);
+  document.getElementById('dateLine').textContent=dateFmt.format(now)+' · 서울';
+}
+tick(); setInterval(tick,1000);
+renderSeats(); renderQueue(); updateCalling(false);
+
+</script>
+</body>
+</html>
