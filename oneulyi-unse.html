@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>오늘의 운세</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+
+      :root {
+        --bg: #f6f1e7;
+        --bg-deep: #efe6d3;
+        --surface: #fffdf7;
+        --surface-2: #f3ecdb;
+        --ink: #221c14;
+        --ink-soft: #5c5344;
+        --ink-faint: #8a7d68;
+        --line: #ddd0b8;
+        --accent: #b3352b;
+        --accent-soft: #f7e3df;
+        --gold: #a97b1f;
+        --gold-bright: #c99b3f;
+        --gold-soft: #f4e8c8;
+        --teal: #2e6f6a;
+        --shadow: 0 10px 30px rgba(80, 60, 20, .12);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14121f;
+          --bg-deep: #0e0c18;
+          --surface: #1e1b30;
+          --surface-2: #262240;
+          --ink: #f0ead8;
+          --ink-soft: #c9c0ab;
+          --ink-faint: #948b76;
+          --line: #3a3457;
+          --accent: #e0685c;
+          --accent-soft: #3a2530;
+          --gold: #d9ab4a;
+          --gold-bright: #eec96e;
+          --gold-soft: #33291a;
+          --teal: #5fb3ab;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(900px 420px at 85% -60px, var(--gold-soft), transparent 60%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        color: var(--ink);
+        font-family: "Noto Sans KR", system-ui, sans-serif;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 64px; }
+
+      /* ---------- header ---------- */
+      header.top { text-align: center; padding: 26px 8px 6px; }
+      .date-line { color: var(--ink-soft); font-size: .95rem; letter-spacing: .04em; }
+      .date-line b { color: var(--accent); font-weight: 700; }
+      h1.title {
+        font-family: "Noto Serif KR", serif;
+        font-weight: 900;
+        font-size: clamp(2.4rem, 8vw, 3.6rem);
+        margin: 6px 0 4px;
+        letter-spacing: .02em;
+      }
+      h1.title .seal {
+        display: inline-block; vertical-align: .32em; margin-left: 10px;
+        background: var(--accent); color: #fff8ee;
+        font-size: .32em; font-weight: 700; letter-spacing: .18em;
+        padding: .55em .5em .45em .68em; border-radius: 6px;
+        writing-mode: vertical-rl;
+      }
+      .subtitle { color: var(--ink-soft); margin: 0 auto; max-width: 34em; font-size: .98rem; }
+      .moon-row { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface);
+        border-radius: 999px; padding: 5px 13px; font-size: .83rem; color: var(--ink-soft);
+      }
+      .chip b { color: var(--ink); }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 34px; }
+      .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+      .sec-head h2 {
+        font-family: "Noto Serif KR", serif; font-weight: 700;
+        font-size: 1.35rem; margin: 0;
+      }
+      .sec-head .no {
+        font-family: "Noto Serif KR", serif; color: var(--gold);
+        font-size: .95rem; font-weight: 700;
+      }
+      .sec-head p { margin: 0; color: var(--ink-faint); font-size: .86rem; }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+      }
+
+      /* ---------- total fortune ---------- */
+      .total-card { padding: 26px 22px; display: grid; grid-template-columns: 168px 1fr; gap: 26px; align-items: center; }
+      @media (max-width: 560px) { .total-card { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+      .ring-wrap { position: relative; width: 168px; height: 168px; }
+      .ring-wrap svg { transform: rotate(-90deg); }
+      .ring-bg { stroke: var(--surface-2); }
+      .ring-fg { stroke: var(--gold-bright); stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.22,.8,.3,1); }
+      .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .ring-score { font-family: "Noto Serif KR", serif; font-size: 2.6rem; font-weight: 900; line-height: 1; }
+      .ring-score small { font-size: 1rem; color: var(--ink-faint); font-weight: 500; }
+      .ring-label { font-size: .78rem; color: var(--ink-faint); margin-top: 4px; letter-spacing: .1em; }
+      .grade {
+        font-family: "Noto Serif KR", serif; font-weight: 900;
+        font-size: 1.7rem; color: var(--accent); margin: 0 0 2px;
+      }
+      .grade .hanja { color: var(--gold); font-size: 1.05rem; margin-left: 6px; font-weight: 700; }
+      .total-text { font-size: 1.06rem; margin: 6px 0 10px; }
+      .total-sub { color: var(--ink-soft); font-size: .93rem; margin: 0; }
+      .stars { color: var(--gold-bright); font-size: 1.05rem; letter-spacing: .18em; margin-top: 10px; }
+      .stars .off { color: var(--line); }
+
+      /* ---------- personal form ---------- */
+      .form-card { padding: 20px 22px; }
+      .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+      .field { display: flex; flex-direction: column; gap: 5px; flex: 1 1 170px; }
+      .field label { font-size: .83rem; color: var(--ink-soft); font-weight: 500; }
+      .field input, .field select {
+        font: inherit; color: var(--ink);
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 9px; padding: 8px 11px; min-height: 2.6rem;
+      }
+      .btn {
+        font: inherit; font-weight: 700; cursor: pointer;
+        border-radius: 9px; border: 1px solid transparent;
+        padding: 9px 20px; min-height: 2.6rem;
+        transition: transform .12s ease, filter .12s ease;
+      }
+      .btn:active { transform: scale(.97); }
+      .btn-primary { background: var(--accent); color: #fff8ee; }
+      .btn-primary:hover { filter: brightness(1.08); }
+      .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+      .btn-ghost:hover { background: var(--surface-2); }
+      .form-note { color: var(--ink-faint); font-size: .82rem; margin: 12px 0 0; }
+
+      #personal-result { display: none; margin-top: 16px; }
+      #personal-result.show { display: block; animation: rise .45s ease both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { #personal-result.show { animation: none; } .ring-fg { transition: none; } }
+
+      .who-line { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+      .who-line .chip b { color: var(--accent); }
+
+      .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 26px; }
+      @media (max-width: 560px) { .bars { grid-template-columns: 1fr; } }
+      .bar-item .bar-top { display: flex; justify-content: space-between; font-size: .92rem; margin-bottom: 5px; }
+      .bar-item .bar-top b { font-weight: 700; }
+      .bar-item .bar-top span { color: var(--gold); font-weight: 700; font-family: "Noto Serif KR", serif; }
+      .bar-track { height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+      .bar-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); transition: width 1s cubic-bezier(.22,.8,.3,1); }
+      .bar-item.money .bar-fill { background: linear-gradient(90deg, #b8860b, var(--gold-bright)); }
+      .bar-item.love .bar-fill { background: linear-gradient(90deg, #a02c3f, #d96a7d); }
+      .bar-item.health .bar-fill { background: linear-gradient(90deg, #2e6f6a, #5fb3ab); }
+      .bar-item.work .bar-fill { background: linear-gradient(90deg, #3c5a8a, #6d90c4); }
+      .bar-desc { font-size: .85rem; color: var(--ink-soft); margin-top: 5px; }
+
+      .detail-text {
+        margin-top: 16px; padding: 14px 16px;
+        background: var(--surface-2); border-radius: 10px;
+        font-size: .95rem;
+      }
+      .detail-text b { color: var(--accent); }
+
+      /* ---------- lucky points ---------- */
+      .lucky-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      @media (max-width: 640px) { .lucky-grid { grid-template-columns: repeat(2, 1fr); } }
+      .lucky-cell { padding: 16px; text-align: center; }
+      .lucky-cell .k { font-size: .8rem; color: var(--ink-faint); letter-spacing: .06em; margin-bottom: 6px; }
+      .lucky-cell .v { font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 1.18rem; }
+      .lucky-cell .v small { display: block; font-family: "Noto Sans KR", sans-serif; font-weight: 400; font-size: .8rem; color: var(--ink-soft); margin-top: 3px; }
+      .swatch { width: 34px; height: 34px; border-radius: 50%; margin: 2px auto 8px; border: 2px solid var(--line); }
+      .caution { border-color: var(--accent); }
+      .caution .v { color: var(--accent); font-size: 1.02rem; font-family: "Noto Sans KR", sans-serif; }
+
+      /* ---------- zodiac grid ---------- */
+      .zodiac-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      @media (max-width: 640px) { .zodiac-grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 400px) { .zodiac-grid { grid-template-columns: repeat(2, 1fr); } }
+      .zodiac-cell {
+        font: inherit; text-align: left; cursor: pointer;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 12px; padding: 12px 13px; min-height: 44px;
+        transition: border-color .15s ease, background .15s ease;
+      }
+      .zodiac-cell:hover { border-color: var(--gold); }
+      .zodiac-cell.active { border-color: var(--accent); background: var(--accent-soft); }
+      .zodiac-cell .z-top { display: flex; justify-content: space-between; align-items: baseline; }
+      .zodiac-cell .z-name { font-family: "Noto Serif KR", serif; font-weight: 700; font-size: 1.02rem; }
+      .zodiac-cell .z-score { color: var(--gold); font-weight: 700; font-size: .9rem; }
+      .zodiac-cell .z-mini { display: block; height: 5px; background: var(--surface-2); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+      .zodiac-cell .z-mini i { display: block; height: 100%; background: var(--gold-bright); border-radius: 99px; }
+      .zodiac-cell .z-years { display: block; font-size: .74rem; color: var(--ink-faint); margin-top: 6px; }
+      .zodiac-detail { margin-top: 12px; padding: 18px 20px; display: none; }
+      .zodiac-detail.show { display: block; animation: rise .35s ease both; }
+      .zodiac-detail h3 { font-family: "Noto Serif KR", serif; margin: 0 0 6px; font-size: 1.15rem; }
+      .zodiac-detail h3 span { color: var(--accent); }
+      .zodiac-detail p { margin: 0 0 6px; }
+      .zodiac-detail .tip { color: var(--ink-soft); font-size: .9rem; margin: 0; }
+      .zodiac-detail .tip b { color: var(--gold); }
+
+      /* ---------- tarot ---------- */
+      .tarot-stage { padding: 24px 20px; text-align: center; }
+      .tarot-scene { perspective: 900px; width: 168px; height: 264px; margin: 6px auto 16px; }
+      .tarot-card {
+        position: relative; width: 100%; height: 100%;
+        transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3,.7,.3,1);
+        cursor: pointer; border: none; background: none; padding: 0;
+      }
+      .tarot-card.flipped { transform: rotateY(180deg); }
+      .tarot-face {
+        position: absolute; inset: 0; border-radius: 14px;
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 16px 12px; overflow: hidden;
+      }
+      .tarot-back {
+        background:
+          radial-gradient(circle at 50% 38%, rgba(238,201,110,.28), transparent 55%),
+          repeating-linear-gradient(45deg, #241f3d 0 10px, #2b2547 10px 20px);
+        border: 2px solid var(--gold);
+        color: var(--gold-bright);
+      }
+      .tarot-back .moon { font-size: 3rem; line-height: 1; }
+      .tarot-back .back-label { margin-top: 12px; font-size: .8rem; letter-spacing: .3em; color: var(--gold-bright); }
+      .tarot-front {
+        transform: rotateY(180deg);
+        background: linear-gradient(170deg, var(--surface) 0%, var(--surface-2) 100%);
+        border: 2px solid var(--gold);
+        color: var(--ink);
+      }
+      .tarot-front .t-num { font-size: .78rem; color: var(--ink-faint); letter-spacing: .2em; }
+      .tarot-front .t-symbol { font-size: 3.4rem; line-height: 1.15; margin: 8px 0 4px; }
+      .tarot-front .t-name { font-family: "Noto Serif KR", serif; font-weight: 900; font-size: 1.25rem; }
+      .tarot-front .t-en { font-size: .72rem; color: var(--ink-faint); letter-spacing: .14em; text-transform: uppercase; }
+      #tarot-result { max-width: 34em; margin: 0 auto; display: none; }
+      #tarot-result.show { display: block; animation: rise .4s ease both; }
+      #tarot-result .kw { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+      #tarot-result p { margin: 6px 0; color: var(--ink-soft); font-size: .95rem; }
+      #tarot-result p b { color: var(--ink); }
+      .tarot-hint { color: var(--ink-faint); font-size: .85rem; margin: 0 0 14px; }
+
+      /* ---------- share / footer ---------- */
+      .share-card { padding: 20px 22px; }
+      .share-card textarea {
+        width: 100%; font: inherit; font-size: .92rem; color: var(--ink);
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 10px; padding: 12px 14px; resize: vertical; min-height: 120px;
+      }
+      .share-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+      .copied-msg { color: var(--teal); font-size: .88rem; font-weight: 700; opacity: 0; transition: opacity .25s ease; }
+      .copied-msg.on { opacity: 1; }
+      footer { text-align: center; color: var(--ink-faint); font-size: .82rem; margin-top: 40px; }
+      footer .seal-line { font-family: "Noto Serif KR", serif; color: var(--gold); letter-spacing: .3em; margin-bottom: 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="date-line" id="date-line">오늘의 운세를 불러오는 중…</div>
+        <h1 class="title">오늘의 운세<span class="seal">運勢</span></h1>
+        <p class="subtitle">하루의 기운을 먼저 읽으면, 같은 하루도 다르게 흘러갑니다. 오늘 당신에게 닿을 운의 결을 가볍게 살펴보세요.</p>
+        <div class="moon-row">
+          <span class="chip">오늘의 절기 흐름 <b id="chip-flow">—</b></span>
+          <span class="chip">운세 기준 <b>자정 갱신</b></span>
+          <span class="chip">오늘의 키워드 <b id="chip-keyword">—</b></span>
+        </div>
+      </header>
+
+      <!-- 총운 -->
+      <section>
+        <div class="sec-head"><span class="no">壹</span><h2>오늘의 총운</h2><p>모두에게 흐르는 오늘 하루의 기운</p></div>
+        <div class="card total-card">
+          <div class="ring-wrap" aria-hidden="true">
+            <svg width="168" height="168" viewBox="0 0 168 168">
+              <circle class="ring-bg" cx="84" cy="84" r="72" fill="none" stroke-width="11" />
+              <circle class="ring-fg" id="ring-fg" cx="84" cy="84" r="72" fill="none" stroke-width="11"
+                      stroke-dasharray="452.4" stroke-dashoffset="452.4" />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-score"><span id="total-score">–</span><small>점</small></div>
+              <div class="ring-label">종합 운세 지수</div>
+            </div>
+          </div>
+          <div>
+            <p class="grade"><span id="total-grade">—</span><span class="hanja" id="total-grade-hanja"></span></p>
+            <p class="total-text" id="total-text"></p>
+            <p class="total-sub" id="total-sub"></p>
+            <div class="stars" id="total-stars" aria-label="별점"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 맞춤 운세 -->
+      <section>
+        <div class="sec-head"><span class="no">貳</span><h2>내 운세 맞춤 보기</h2><p>생년월일을 넣으면 띠와 별자리로 풀어드립니다</p></div>
+        <div class="card form-card">
+          <form class="form-row" id="fortune-form">
+            <div class="field">
+              <label for="birth">생년월일</label>
+              <input type="date" id="birth" required min="1930-01-01" max="2026-12-31" />
+            </div>
+            <div class="field">
+              <label for="concern">오늘의 고민 (선택)</label>
+              <select id="concern">
+                <option value="">고민 없이 전체 운세</option>
+                <option value="money">돈 · 재물</option>
+                <option value="love">연애 · 인연</option>
+                <option value="health">건강 · 컨디션</option>
+                <option value="work">일 · 사업 · 공부</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">운세 보기</button>
+          </form>
+          <p class="form-note">입력한 생년월일은 이 화면 안에서만 쓰이고, 어디에도 저장되거나 전송되지 않습니다.</p>
+
+          <div id="personal-result">
+            <div class="who-line" id="who-line"></div>
+            <div class="bars" id="bars"></div>
+            <div class="detail-text" id="detail-text"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 행운 포인트 -->
+      <section>
+        <div class="sec-head"><span class="no">參</span><h2>오늘의 행운 포인트</h2><p>맞춤 운세를 보면 나만의 포인트로 바뀝니다</p></div>
+        <div class="lucky-grid" id="lucky-grid"></div>
+      </section>
+
+      <!-- 띠별 운세 -->
+      <section>
+        <div class="sec-head"><span class="no">四</span><h2>띠별 운세</h2><p>띠를 누르면 오늘의 풀이가 열립니다</p></div>
+        <div class="zodiac-grid" id="zodiac-grid"></div>
+        <div class="card zodiac-detail" id="zodiac-detail"></div>
+      </section>
+
+      <!-- 타로 -->
+      <section>
+        <div class="sec-head"><span class="no">五</span><h2>오늘의 타로 한 장</h2><p>마음을 가다듬고 카드를 눌러보세요</p></div>
+        <div class="card tarot-stage">
+          <p class="tarot-hint" id="tarot-hint">카드가 오늘 당신에게 전할 말을 품고 있습니다.</p>
+          <div class="tarot-scene">
+            <button class="tarot-card" id="tarot-card" aria-label="타로 카드 뒤집기">
+              <span class="tarot-face tarot-back">
+                <span class="moon">☾</span>
+                <span class="back-label">TAROT</span>
+              </span>
+              <span class="tarot-face tarot-front">
+                <span class="t-num" id="t-num"></span>
+                <span class="t-symbol" id="t-symbol"></span>
+                <span class="t-name" id="t-name"></span>
+                <span class="t-en" id="t-en"></span>
+              </span>
+            </button>
+          </div>
+          <div id="tarot-result"></div>
+          <button class="btn btn-ghost" id="tarot-again" style="display:none;">다른 카드 뽑기</button>
+        </div>
+      </section>
+
+      <!-- 스레드 문안 -->
+      <section>
+        <div class="sec-head"><span class="no">六</span><h2>스레드에 올리기</h2><p>오늘의 운세를 문안으로 만들어 드립니다</p></div>
+        <div class="card share-card">
+          <textarea id="share-text" readonly></textarea>
+          <div class="share-actions">
+            <button class="btn btn-primary" id="copy-btn">문안 복사하기</button>
+            <button class="btn btn-ghost" id="regen-btn">다른 문안 만들기</button>
+            <span class="copied-msg" id="copied-msg">복사됐어요!</span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="seal-line">― 運 ―</div>
+        운세는 재미로 보는 하루의 힌트입니다. 오늘의 선택은 결국 당신의 몫이에요.
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ---------- seeded random (하루 동안 같은 결과) ---------- */
+      function hashStr(s) {
+        var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (var i = 0; i < s.length; i++) {
+          var ch = s.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (h2 >>> 0) * 4294967296 + (h1 >>> 0);
+      }
+      function rng(seedStr) {
+        var state = hashStr(seedStr) % 2147483647;
+        if (state <= 0) state += 2147483646;
+        return function () {
+          state = (state * 48271) % 2147483647;
+          return (state - 1) / 2147483646;
+        };
+      }
+      function pick(rand, arr) { return arr[Math.floor(rand() * arr.length)]; }
+      function score(rand, min, max) { return Math.floor(min + rand() * (max - min + 1)); }
+
+      var now = new Date();
+      var Y = now.getFullYear(), M = now.getMonth() + 1, D = now.getDate();
+      var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+      var dateKey = Y + "-" + M + "-" + D;
+      document.getElementById("date-line").innerHTML =
+        Y + "년 " + M + "월 " + D + "일 <b>" + WEEK[now.getDay()] + "요일</b> · 오늘의 운세";
+
+      /* ---------- 데이터 ---------- */
+      var GRADES = [
+        { min: 90, name: "대길", hanja: "大吉" },
+        { min: 78, name: "길", hanja: "吉" },
+        { min: 64, name: "중길", hanja: "中吉" },
+        { min: 50, name: "소길", hanja: "小吉" },
+        { min: 0,  name: "평길", hanja: "平吉" }
+      ];
+      function gradeOf(s) { for (var i = 0; i < GRADES.length; i++) if (s >= GRADES[i].min) return GRADES[i]; return GRADES[GRADES.length - 1]; }
+
+      var TOTAL_TEXTS = [
+        "묵혀 두었던 일이 술술 풀리는 날입니다. 미뤄 둔 연락 하나가 오늘의 문을 엽니다.",
+        "속도보다 방향이 중요한 하루입니다. 서두르지 않으면 오히려 먼저 도착합니다.",
+        "사람에게서 운이 들어오는 날입니다. 짧은 안부 인사 하나가 큰 기회로 돌아옵니다.",
+        "오전의 작은 실수가 오후의 큰 행운을 부르는 반전의 하루입니다. 너무 자책하지 마세요.",
+        "돈보다 시간이 귀한 날입니다. 오늘 아낀 한 시간이 내일의 여유를 만듭니다.",
+        "새로운 것을 시작하기보다, 하던 것을 끝내기 좋은 날입니다. 마무리에 복이 있습니다.",
+        "예상 밖의 제안이 들어올 수 있습니다. 바로 거절하지 말고 하룻밤 재워 두세요.",
+        "몸이 보내는 신호를 듣는 날입니다. 무리한 일정 하나를 덜어내면 전체가 살아납니다.",
+        "오래된 인연에서 좋은 소식이 옵니다. 잊고 있던 이름이 행운을 달고 나타납니다.",
+        "계획에 없던 지출이 생길 수 있으나, 그 지출이 사람을 남깁니다. 아까워하지 마세요.",
+        "집중력이 최고조에 오르는 날입니다. 가장 어려운 일을 오전에 배치하세요.",
+        "말 한마디가 운을 가르는 날입니다. 칭찬은 크게, 지적은 작게 하세요."
+      ];
+      var TOTAL_SUBS = [
+        "오늘은 '먼저 연락하기'가 행운의 열쇠입니다.",
+        "오늘은 '정리'가 복을 부릅니다. 책상 한 칸부터 비워 보세요.",
+        "오늘은 '천천히'가 정답입니다. 급한 결정은 저녁으로 미루세요.",
+        "오늘은 '감사 인사'가 금전운까지 끌어올립니다.",
+        "오늘은 '새 신발, 새 양말'처럼 작은 새로움이 기운을 바꿉니다.",
+        "오늘은 '기록'이 행운입니다. 떠오른 생각을 바로 메모하세요.",
+        "오늘은 '일찍 자기'가 내일의 대길을 예약합니다."
+      ];
+      var DAY_KEYWORDS = ["연락", "정리", "마무리", "인연", "집중", "여유", "기록", "감사", "시작", "휴식", "도전", "절약"];
+      var DAY_FLOWS = ["상승세", "순풍", "물 흐르듯", "단단한 땅", "맑은 하늘", "잔잔한 파도", "따뜻한 바람"];
+
+      var CAT_DEFS = [
+        { key: "money", label: "재물운", cls: "money" },
+        { key: "love", label: "애정운", cls: "love" },
+        { key: "health", label: "건강운", cls: "health" },
+        { key: "work", label: "직장·학업운", cls: "work" }
+      ];
+      var CAT_COMMENTS = {
+        money: {
+          high: ["뜻밖의 수입이나 환급 소식이 닿을 수 있습니다.", "협상과 가격 흥정에서 유리한 날입니다. 먼저 숫자를 부르세요.", "작은 절약이 쌓여 큰 여유가 됩니다. 새어나가던 구독부터 점검하세요."],
+          mid: ["들어오는 만큼 나가는 균형의 날입니다. 큰 결정만 미루면 무난합니다.", "지갑을 열기 전 한 번 더 생각하면 손해를 막습니다.", "빌려준 돈, 받아야 할 돈은 오늘 정중히 꺼내기 좋습니다."],
+          low: ["충동구매 주의보입니다. 장바구니에 담고 하루 재워 두세요.", "투자 얘기가 달콤하게 들릴수록 한 발 물러서세요.", "현금 흐름 점검이 필요한 날입니다. 고정비부터 살펴보세요."]
+        },
+        love: {
+          high: ["먼저 다가가는 쪽이 이기는 날입니다. 짧은 메시지 하나면 충분합니다.", "오래된 오해가 풀리는 기운입니다. 솔직한 한마디가 관계를 되돌립니다.", "새로운 만남의 기운이 강합니다. 평소 안 가던 장소가 인연의 자리입니다."],
+          mid: ["상대의 말보다 표정을 읽으면 하루가 편해집니다.", "연인과의 소소한 약속을 지키는 것이 오늘의 애정운을 지킵니다.", "혼자만의 시간도 애정운의 일부입니다. 무리해서 맞추지 마세요."],
+          low: ["말이 꼬이기 쉬운 날입니다. 중요한 얘기는 문자로 천천히 정리하세요.", "과거의 인연이 떠올라도 연락은 내일로 미루는 편이 좋습니다.", "질투와 비교가 기운을 깎습니다. 오늘은 내 페이스를 지키세요."]
+        },
+        health: {
+          high: ["컨디션이 가볍게 오르는 날입니다. 가벼운 운동이 운까지 끌어올립니다.", "수면의 질이 좋아지는 기운입니다. 잠들기 전 화면을 멀리하세요.", "소화가 편한 날입니다. 따뜻한 음식이 몸과 운을 함께 데웁니다."],
+          mid: ["어깨와 목의 긴장을 풀어 주면 오후가 달라집니다.", "물을 자주 마시는 것만으로 오늘의 건강운이 지켜집니다.", "과식만 피하면 무난한 하루입니다. 저녁은 가볍게 드세요."],
+          low: ["무리한 일정은 몸이 먼저 알아챕니다. 쉬는 것도 일정에 넣으세요.", "카페인과 야식이 수면을 흔들 수 있는 날입니다.", "오래 앉아 있었다면 자리에서 일어나 몸을 크게 움직여 보세요."]
+        },
+        work: {
+          high: ["상사나 고객의 눈에 띄는 성과를 내기 좋은 날입니다. 먼저 보고하세요.", "막혔던 문제의 실마리가 보입니다. 동료의 한마디에 답이 있습니다.", "새 프로젝트 제안이 통하는 날입니다. 자신 있게 밀어붙이세요."],
+          mid: ["하던 일을 차분히 이어 가면 평가가 따라옵니다.", "회의에서는 듣는 쪽이 이득입니다. 메모가 무기가 됩니다.", "우선순위 세 개만 정해도 하루가 정리됩니다."],
+          low: ["실수가 잦아질 수 있는 날입니다. 보내기 전 한 번 더 확인하세요.", "남의 일을 떠맡기 쉬운 날입니다. 정중한 거절이 필요합니다.", "마감 압박이 있어도 순서를 바꾸면 길이 보입니다."]
+        }
+      };
+      function catComment(rand, key, s) {
+        var band = s >= 75 ? "high" : (s >= 52 ? "mid" : "low");
+        return pick(rand, CAT_COMMENTS[key][band]);
+      }
+
+      var LUCKY = {
+        colors: [
+          { name: "황금빛 노랑", hex: "#e3b23c" }, { name: "진한 남색", hex: "#2b3a67" },
+          { name: "다홍빛 빨강", hex: "#c0392b" }, { name: "옥빛 청록", hex: "#2e8b7a" },
+          { name: "포도빛 보라", hex: "#6c4a8f" }, { name: "코랄 핑크", hex: "#ef7d6b" },
+          { name: "숲빛 초록", hex: "#3f7a3a" }, { name: "구름빛 하늘", hex: "#7fb2d9" },
+          { name: "차분한 베이지", hex: "#cbb890" }, { name: "달빛 은색", hex: "#b9bec7" },
+          { name: "해질녘 주황", hex: "#e07b39" }, { name: "먹빛 검정", hex: "#2b2b2b" }
+        ],
+        items: ["손수건", "동전 지갑", "볼펜 한 자루", "립밤", "머그컵", "작은 거울", "우산", "책 한 권", "머리핀", "향수 한 방울", "반지", "에코백", "손목시계", "메모 수첩"],
+        times: ["오전 7시대", "오전 9시대", "오전 11시대", "오후 1시대", "오후 3시대", "오후 5시대", "오후 7시대", "오후 9시대"],
+        dirs: ["동쪽", "서쪽", "남쪽", "북쪽", "남동쪽", "북서쪽"],
+        foods: ["따뜻한 국물 요리", "계란 요리", "제철 과일", "김밥 한 줄", "된장찌개", "신선한 샐러드", "견과류 한 줌", "따뜻한 차 한 잔"],
+        cautions: ["급한 서명과 계약", "밤늦은 충동 쇼핑", "감정 섞인 긴 메시지", "무리한 음주 약속", "남의 험담에 동조하기", "빚 보증 부탁 수락", "운전 중 휴대폰", "빈속의 카페인 과다"]
+      };
+
+      var ZODIACS = [
+        { name: "쥐띠", animal: "쥐", years: "48·60·72·84·96·08년생" },
+        { name: "소띠", animal: "소", years: "49·61·73·85·97·09년생" },
+        { name: "호랑이띠", animal: "호랑이", years: "50·62·74·86·98·10년생" },
+        { name: "토끼띠", animal: "토끼", years: "51·63·75·87·99·11년생" },
+        { name: "용띠", animal: "용", years: "52·64·76·88·00·12년생" },
+        { name: "뱀띠", animal: "뱀", years: "53·65·77·89·01·13년생" },
+        { name: "말띠", animal: "말", years: "54·66·78·90·02·14년생" },
+        { name: "양띠", animal: "양", years: "55·67·79·91·03·15년생" },
+        { name: "원숭이띠", animal: "원숭이", years: "56·68·80·92·04·16년생" },
+        { name: "닭띠", animal: "닭", years: "57·69·81·93·05·17년생" },
+        { name: "개띠", animal: "개", years: "58·70·82·94·06·18년생" },
+        { name: "돼지띠", animal: "돼지", years: "59·71·83·95·07·19년생" }
+      ];
+      var ZODIAC_TEXTS = [
+        "작은 이익이 모여 큰 만족이 되는 날입니다. 서두르지 않는 쪽이 이깁니다.",
+        "사람과의 약속에서 운이 열립니다. 시간을 지키는 것만으로 신뢰가 쌓입니다.",
+        "새로운 제안은 반갑지만, 조건을 꼼꼼히 읽어야 실수가 없습니다.",
+        "오전보다 오후의 기운이 좋습니다. 중요한 일은 해가 기울 때 배치하세요.",
+        "가족이나 가까운 사람과의 대화에서 힌트를 얻는 날입니다.",
+        "지출 운이 흔들립니다. 오늘 산 물건은 영수증을 꼭 챙기세요.",
+        "윗사람의 눈에 드는 날입니다. 맡은 일을 한 번 더 다듬어 내보내세요.",
+        "건강 신호에 민감해지세요. 가벼운 스트레칭이 하루를 바꿉니다.",
+        "오래 미룬 일을 끝내기 좋은 날입니다. 마무리가 곧 행운입니다.",
+        "뜻밖의 연락이 옵니다. 반갑게 받는 태도가 다음 기회를 부릅니다.",
+        "혼자 끙끙대지 마세요. 도움을 청하면 생각보다 쉽게 풀립니다.",
+        "재물운이 조용히 오르는 날입니다. 다만 자랑은 금물입니다."
+      ];
+      var ZODIAC_TIPS = [
+        "행운의 열쇠는 '먼저 인사하기'입니다.",
+        "오늘은 아끼는 물건 하나를 깨끗이 닦아 보세요.",
+        "짧은 산책이 막힌 생각을 뚫어 줍니다.",
+        "감사 메시지를 한 통 보내면 운이 두 배가 됩니다.",
+        "지갑 속 영수증을 정리하면 재물운이 트입니다.",
+        "따뜻한 음료 한 잔이 오늘의 부적입니다."
+      ];
+
+      var SIGNS = [
+        { name: "물병자리", from: [1, 20], to: [2, 18] }, { name: "물고기자리", from: [2, 19], to: [3, 20] },
+        { name: "양자리", from: [3, 21], to: [4, 19] }, { name: "황소자리", from: [4, 20], to: [5, 20] },
+        { name: "쌍둥이자리", from: [5, 21], to: [6, 21] }, { name: "게자리", from: [6, 22], to: [7, 22] },
+        { name: "사자자리", from: [7, 23], to: [8, 22] }, { name: "처녀자리", from: [8, 23], to: [9, 22] },
+        { name: "천칭자리", from: [9, 23], to: [10, 23] }, { name: "전갈자리", from: [10, 24], to: [11, 22] },
+        { name: "사수자리", from: [11, 23], to: [12, 21] }, { name: "염소자리", from: [12, 22], to: [1, 19] }
+      ];
+      function starSign(m, d) {
+        for (var i = 0; i < SIGNS.length; i++) {
+          var s = SIGNS[i];
+          var afterFrom = (m === s.from[0] && d >= s.from[1]) || (m === s.to[0] && d <= s.to[1] && s.from[0] !== s.to[0]);
+          if (s.from[0] === 12) { if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return s.name; }
+          else if (afterFrom) return s.name;
+        }
+        return "염소자리";
+      }
+      function zodiacOf(year) {
+        var animals = ["원숭이", "닭", "개", "돼지", "쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양"];
+        return animals[year % 12] + "띠";
+      }
+
+      var TAROT = [
+        { n: "0", name: "바보", en: "The Fool", sym: "🃏", kw: ["새 출발", "자유", "모험"], msg: "계산 없이 내딛는 한 걸음이 오늘의 문을 엽니다. 가볍게 시작하세요." },
+        { n: "I", name: "마법사", en: "The Magician", sym: "🪄", kw: ["능력", "실행", "집중"], msg: "필요한 도구는 이미 당신 손에 있습니다. 미루던 일을 오늘 시작하세요." },
+        { n: "II", name: "여교황", en: "The High Priestess", sym: "🌙", kw: ["직감", "침묵", "지혜"], msg: "답은 밖에 있지 않습니다. 조용히 내면의 목소리를 들어 보세요." },
+        { n: "III", name: "여황제", en: "The Empress", sym: "🌾", kw: ["풍요", "돌봄", "성장"], msg: "정성껏 돌본 것들이 자라나는 날입니다. 주변 사람에게 따뜻하게 대하세요." },
+        { n: "IV", name: "황제", en: "The Emperor", sym: "🏛", kw: ["질서", "리더십", "안정"], msg: "원칙을 세우면 흔들리지 않습니다. 오늘은 당신이 기준이 되세요." },
+        { n: "V", name: "교황", en: "The Hierophant", sym: "🗝", kw: ["전통", "조언", "신뢰"], msg: "경험 많은 사람의 조언에 귀 기울이면 지름길이 보입니다." },
+        { n: "VI", name: "연인", en: "The Lovers", sym: "💞", kw: ["선택", "조화", "인연"], msg: "마음이 끌리는 쪽이 정답에 가깝습니다. 관계에서 좋은 소식이 있습니다." },
+        { n: "VII", name: "전차", en: "The Chariot", sym: "🏇", kw: ["돌진", "승리", "의지"], msg: "망설임을 버리고 속도를 내세요. 오늘의 추진력이 결과를 만듭니다." },
+        { n: "VIII", name: "힘", en: "Strength", sym: "🦁", kw: ["인내", "용기", "온화함"], msg: "힘으로 밀기보다 부드럽게 다스릴 때 더 큰 힘을 얻습니다." },
+        { n: "IX", name: "은둔자", en: "The Hermit", sym: "🏮", kw: ["성찰", "고독", "탐구"], msg: "혼자만의 시간이 필요한 날입니다. 조용한 곳에서 답을 찾으세요." },
+        { n: "X", name: "운명의 수레바퀴", en: "Wheel of Fortune", sym: "🎡", kw: ["전환", "행운", "흐름"], msg: "바람의 방향이 바뀌고 있습니다. 찾아온 기회를 놓치지 마세요." },
+        { n: "XI", name: "정의", en: "Justice", sym: "⚖", kw: ["공정", "균형", "결단"], msg: "뿌린 대로 거두는 날입니다. 정직한 선택이 가장 빠른 길입니다." },
+        { n: "XII", name: "매달린 사람", en: "The Hanged Man", sym: "🙃", kw: ["멈춤", "관점 전환", "희생"], msg: "잠시 멈추는 것이 손해가 아닙니다. 거꾸로 보면 답이 보입니다." },
+        { n: "XIII", name: "죽음", en: "Death", sym: "🦋", kw: ["끝맺음", "재탄생", "변화"], msg: "하나를 끝내야 새것이 들어옵니다. 미련을 정리하면 공간이 생깁니다." },
+        { n: "XIV", name: "절제", en: "Temperance", sym: "🍶", kw: ["조율", "중용", "치유"], msg: "극단보다 중간이 좋습니다. 섞고, 기다리고, 맞춰 가는 하루입니다." },
+        { n: "XV", name: "악마", en: "The Devil", sym: "⛓", kw: ["유혹", "집착", "경계"], msg: "달콤한 유혹이 가까이 있습니다. 끊어야 할 습관을 오늘 끊어 보세요." },
+        { n: "XVI", name: "탑", en: "The Tower", sym: "🗼", kw: ["돌발", "깨달음", "재건"], msg: "예상 밖의 일이 생겨도 놀라지 마세요. 무너진 자리에 더 단단히 세울 수 있습니다." },
+        { n: "XVII", name: "별", en: "The Star", sym: "⭐", kw: ["희망", "영감", "회복"], msg: "어둠 뒤에 별이 뜹니다. 바라는 일에 희망을 걸어도 좋은 날입니다." },
+        { n: "XVIII", name: "달", en: "The Moon", sym: "🌕", kw: ["불안", "꿈", "무의식"], msg: "확신이 서지 않는다면 결정을 미루세요. 시간이 안개를 걷어 냅니다." },
+        { n: "XIX", name: "태양", en: "The Sun", sym: "☀", kw: ["성공", "활력", "기쁨"], msg: "오늘의 주인공은 당신입니다. 밝은 에너지가 사람과 기회를 끌어옵니다." },
+        { n: "XX", name: "심판", en: "Judgement", sym: "🎺", kw: ["부활", "소식", "결산"], msg: "기다리던 소식이 닿을 수 있습니다. 과거의 노력이 평가받는 날입니다." },
+        { n: "XXI", name: "세계", en: "The World", sym: "🌍", kw: ["완성", "성취", "통합"], msg: "하나의 챕터가 아름답게 완성됩니다. 스스로를 칭찬해 주세요." }
+      ];
+
+      /* ---------- 총운 렌더 ---------- */
+      var dayRand = rng("total|" + dateKey);
+      var totalScore = score(dayRand, 55, 98);
+      var totalGrade = gradeOf(totalScore);
+      document.getElementById("chip-keyword").textContent = pick(dayRand, DAY_KEYWORDS);
+      document.getElementById("chip-flow").textContent = pick(dayRand, DAY_FLOWS);
+      document.getElementById("total-score").textContent = totalScore;
+      document.getElementById("total-grade").textContent = totalGrade.name;
+      document.getElementById("total-grade-hanja").textContent = totalGrade.hanja;
+      document.getElementById("total-text").textContent = pick(dayRand, TOTAL_TEXTS);
+      document.getElementById("total-sub").textContent = pick(dayRand, TOTAL_SUBS);
+      var starCount = Math.round(totalScore / 20);
+      var starsHtml = "";
+      for (var si = 0; si < 5; si++) starsHtml += si < starCount ? "★" : '<span class="off">★</span>';
+      document.getElementById("total-stars").innerHTML = starsHtml;
+      requestAnimationFrame(function () {
+        var c = 452.4;
+        document.getElementById("ring-fg").style.strokeDashoffset = (c - c * totalScore / 100).toFixed(1);
+      });
+
+      /* ---------- 행운 포인트 렌더 ---------- */
+      var personal = null; // {birth, scores, lucky}
+      function renderLucky(l) {
+        var grid = document.getElementById("lucky-grid");
+        grid.innerHTML =
+          '<div class="card lucky-cell"><div class="k">행운의 숫자</div><div class="v">' + l.num1 + ' · ' + l.num2 + '</div></div>' +
+          '<div class="card lucky-cell"><div class="k">행운의 색</div><div class="swatch" style="background:' + l.color.hex + '"></div><div class="v">' + l.color.name + '</div></div>' +
+          '<div class="card lucky-cell"><div class="k">행운의 아이템</div><div class="v">' + l.item + '<small>오늘 곁에 두면 좋은 물건</small></div></div>' +
+          '<div class="card lucky-cell"><div class="k">행운의 시간</div><div class="v">' + l.time + '<small>중요한 일을 배치할 때</small></div></div>' +
+          '<div class="card lucky-cell"><div class="k">행운의 방향 · 음식</div><div class="v">' + l.dir + '<small>' + l.food + '</small></div></div>' +
+          '<div class="card lucky-cell caution"><div class="k">오늘은 피하세요</div><div class="v">' + l.caution + '</div></div>';
+      }
+      function makeLucky(rand) {
+        return {
+          num1: score(rand, 1, 45), num2: score(rand, 1, 45),
+          color: pick(rand, LUCKY.colors), item: pick(rand, LUCKY.items),
+          time: pick(rand, LUCKY.times), dir: pick(rand, LUCKY.dirs),
+          food: pick(rand, LUCKY.foods), caution: pick(rand, LUCKY.cautions)
+        };
+      }
+      renderLucky(makeLucky(rng("lucky|general|" + dateKey)));
+
+      /* ---------- 띠별 운세 ---------- */
+      var zodiacGrid = document.getElementById("zodiac-grid");
+      var zodiacDetail = document.getElementById("zodiac-detail");
+      var zodiacData = ZODIACS.map(function (z, i) {
+        var r = rng("zodiac|" + dateKey + "|" + z.animal);
+        return { z: z, s: score(r, 48, 99), text: pick(r, ZODIAC_TEXTS), tip: pick(r, ZODIAC_TIPS), idx: i };
+      });
+      zodiacData.forEach(function (item) {
+        var btn = document.createElement("button");
+        btn.className = "zodiac-cell";
+        btn.type = "button";
+        btn.innerHTML =
+          '<span class="z-top"><span class="z-name">' + item.z.name + '</span><span class="z-score">' + item.s + '점</span></span>' +
+          '<span class="z-mini"><i style="width:' + item.s + '%"></i></span>' +
+          '<span class="z-years">' + item.z.years + '</span>';
+        btn.addEventListener("click", function () {
+          var cells = zodiacGrid.querySelectorAll(".zodiac-cell");
+          for (var c = 0; c < cells.length; c++) cells[c].classList.remove("active");
+          btn.classList.add("active");
+          var g = gradeOf(item.s);
+          zodiacDetail.innerHTML =
+            '<h3>' + item.z.name + ' 오늘 운세 <span>' + item.s + '점 · ' + g.name + '</span></h3>' +
+            '<p>' + item.text + '</p>' +
+            '<p class="tip"><b>오늘의 팁</b> · ' + item.tip + '</p>';
+          zodiacDetail.classList.add("show");
+          zodiacDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        zodiacGrid.appendChild(btn);
+      });
+
+      /* ---------- 맞춤 운세 ---------- */
+      document.getElementById("fortune-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var birthVal = document.getElementById("birth").value;
+        if (!birthVal) return;
+        var parts = birthVal.split("-");
+        var by = parseInt(parts[0], 10), bm = parseInt(parts[1], 10), bd = parseInt(parts[2], 10);
+        var concern = document.getElementById("concern").value;
+        var r = rng("personal|" + dateKey + "|" + birthVal);
+        var scores = {};
+        CAT_DEFS.forEach(function (c) { scores[c.key] = score(r, 35, 99); });
+        if (concern && scores[concern] !== undefined) {
+          scores[concern] = Math.min(99, scores[concern] + 6); // 고민 분야는 살짝 보정해 응원
+        }
+        var avg = Math.round((scores.money + scores.love + scores.health + scores.work) / 4);
+        var lucky = makeLucky(rng("lucky|personal|" + dateKey + "|" + birthVal));
+        personal = { birth: birthVal, scores: scores, avg: avg, lucky: lucky, concern: concern };
+
+        var zod = zodiacOf(by), sign = starSign(bm, bd);
+        document.getElementById("who-line").innerHTML =
+          '<span class="chip">띠 <b>' + zod + '</b></span>' +
+          '<span class="chip">별자리 <b>' + sign + '</b></span>' +
+          '<span class="chip">오늘의 종합 <b>' + avg + '점 · ' + gradeOf(avg).name + '</b></span>';
+
+        var barsHtml = "";
+        CAT_DEFS.forEach(function (c) {
+          var s = scores[c.key];
+          barsHtml +=
+            '<div class="bar-item ' + c.cls + '">' +
+              '<div class="bar-top"><b>' + c.label + (concern === c.key ? " · 오늘의 고민" : "") + '</b><span>' + s + '점</span></div>' +
+              '<div class="bar-track"><div class="bar-fill" data-w="' + s + '"></div></div>' +
+              '<div class="bar-desc">' + catComment(rng("cat|" + dateKey + "|" + birthVal + "|" + c.key), c.key, s) + '</div>' +
+            '</div>';
+        });
+        document.getElementById("bars").innerHTML = barsHtml;
+
+        var best = CAT_DEFS.reduce(function (a, b) { return scores[a.key] >= scores[b.key] ? a : b; });
+        var worst = CAT_DEFS.reduce(function (a, b) { return scores[a.key] <= scores[b.key] ? a : b; });
+        var detail = zod + " · " + sign + "인 당신의 오늘은 <b>" + best.label + "</b>의 기운이 가장 밝게 들어오는 날입니다. " +
+          "반면 <b>" + worst.label + "</b>은(는) 조금만 속도를 늦추면 손해를 피할 수 있습니다. " +
+          "행운의 색 <b>" + lucky.color.name + "</b>을(를) 소지품에 살짝 더하고, " + lucky.time + "에 중요한 일을 배치해 보세요.";
+        if (concern) {
+          var cLabel = CAT_DEFS.filter(function (c) { return c.key === concern; })[0].label;
+          detail += " 오늘의 고민인 <b>" + cLabel + "</b>은(는) " + scores[concern] + "점으로, " +
+            (scores[concern] >= 70 ? "기대해도 좋은 흐름입니다. 망설이던 한 걸음을 내디뎌 보세요." :
+             scores[concern] >= 52 ? "서두르지 않으면 무난히 풀리는 흐름입니다. 기본기를 지키세요." :
+             "오늘은 지키는 전략이 이기는 흐름입니다. 큰 결정은 내일로 미뤄도 늦지 않습니다.");
+        }
+        document.getElementById("detail-text").innerHTML = detail;
+
+        var result = document.getElementById("personal-result");
+        result.classList.add("show");
+        renderLucky(lucky);
+        requestAnimationFrame(function () {
+          var fills = result.querySelectorAll(".bar-fill");
+          for (var f = 0; f < fills.length; f++) fills[f].style.width = fills[f].getAttribute("data-w") + "%";
+        });
+        result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        buildShareText();
+      });
+
+      /* ---------- 타로 ---------- */
+      var tarotCard = document.getElementById("tarot-card");
+      var tarotResult = document.getElementById("tarot-result");
+      var tarotAgain = document.getElementById("tarot-again");
+      var drawCount = 0, tarotBusy = false, currentTarot = null;
+      function drawTarot() {
+        if (tarotBusy) return;
+        tarotBusy = true;
+        var wasFlipped = tarotCard.classList.contains("flipped");
+        tarotCard.classList.remove("flipped");
+        tarotResult.classList.remove("show");
+        tarotAgain.style.display = "none";
+        setTimeout(function () {
+          var r = rng("tarot|" + dateKey + "|" + drawCount + "|" + (personal ? personal.birth : "guest"));
+          currentTarot = pick(r, TAROT);
+          drawCount++;
+          document.getElementById("t-num").textContent = "MAJOR ARCANA · " + currentTarot.n;
+          document.getElementById("t-symbol").textContent = currentTarot.sym;
+          document.getElementById("t-name").textContent = currentTarot.name;
+          document.getElementById("t-en").textContent = currentTarot.en;
+          tarotCard.classList.add("flipped");
+          document.getElementById("tarot-hint").textContent = "오늘 당신에게 닿은 카드입니다.";
+          tarotResult.innerHTML =
+            '<div class="kw">' + currentTarot.kw.map(function (k) { return '<span class="chip"><b>' + k + '</b></span>'; }).join("") + '</div>' +
+            '<p><b>' + currentTarot.name + '</b> — ' + currentTarot.msg + '</p>';
+          setTimeout(function () {
+            tarotResult.classList.add("show");
+            tarotAgain.style.display = "";
+            tarotBusy = false;
+            buildShareText();
+          }, 450);
+        }, wasFlipped ? 650 : 60);
+      }
+      tarotCard.addEventListener("click", function () { if (!currentTarot) drawTarot(); });
+      tarotAgain.addEventListener("click", drawTarot);
+
+      /* ---------- 스레드 문안 ---------- */
+      var shareVariants = 0;
+      function buildShareText() {
+        var r = rng("share|" + dateKey + "|" + shareVariants + "|" + (personal ? personal.birth : "guest"));
+        var lines = [];
+        lines.push("🔮 오늘의 운세 (" + M + "/" + D + " " + WEEK[now.getDay()] + "요일)");
+        lines.push("");
+        lines.push("오늘의 총운은 " + totalScore + "점, " + totalGrade.name + "(" + totalGrade.hanja + ")!");
+        lines.push(document.getElementById("total-text").textContent);
+        if (personal) {
+          lines.push("");
+          lines.push("내 운세 · 재물 " + personal.scores.money + " / 애정 " + personal.scores.love +
+                     " / 건강 " + personal.scores.health + " / 직장 " + personal.scores.work);
+          lines.push("행운의 색은 " + personal.lucky.color.name + ", 행운의 숫자는 " + personal.lucky.num1 + "과 " + personal.lucky.num2 + "입니다.");
+        }
+        if (currentTarot) {
+          lines.push("");
+          lines.push("오늘의 타로: " + currentTarot.name + "(" + currentTarot.en + ") — " + currentTarot.kw.join(" · "));
+        }
+        var endings = [
+          "여러분의 오늘 운세는 어땠나요? 댓글로 알려주세요!",
+          "오늘 하루도 좋은 기운 가득하시길 바랍니다.",
+          "행운의 색 하나 챙기고 나가세요. 오늘은 되는 날입니다.",
+          "저장해 두고 저녁에 다시 확인해 보세요. 맞았는지 궁금하네요."
+        ];
+        lines.push("");
+        lines.push(pick(r, endings));
+        lines.push("#오늘의운세 #운세 #타로 #띠별운세 #행운");
+        document.getElementById("share-text").value = lines.join("\n");
+      }
+      buildShareText();
+      document.getElementById("regen-btn").addEventListener("click", function () { shareVariants++; buildShareText(); });
+      document.getElementById("copy-btn").addEventListener("click", function () {
+        var ta = document.getElementById("share-text");
+        var done = function () {
+          var msg = document.getElementById("copied-msg");
+          msg.classList.add("on");
+          setTimeout(function () { msg.classList.remove("on"); }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done, function () {
+            ta.select(); document.execCommand("copy"); done();
+          });
+        } else {
+          ta.select(); document.execCommand("copy"); done();
+        }
+      });
+    </script>
+  </body>
+</html>
