@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>비행마법학원 레이싱 생중계</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root {
+        --bg: #dceefb;
+        --panel: rgba(255, 255, 255, 0.88);
+        --panel-solid: #ffffff;
+        --ink: #14213a;
+        --ink-dim: #54657f;
+        --line: rgba(20, 33, 58, 0.14);
+        --accent: #e2483d;
+        --gold: #d99a16;
+        --teal: #0e8a7b;
+        --chat-bg: #f4f9fd;
+        --chip: rgba(20, 33, 58, 0.08);
+        --shadow: 0 10px 30px rgba(20, 50, 90, 0.18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1126;
+          --panel: rgba(16, 20, 44, 0.86);
+          --panel-solid: #171c38;
+          --ink: #eef1ff;
+          --ink-dim: #9aa5c9;
+          --line: rgba(190, 200, 255, 0.16);
+          --accent: #ff5a4e;
+          --gold: #f2b63d;
+          --teal: #2fd3bd;
+          --chat-bg: #11152e;
+          --chip: rgba(190, 200, 255, 0.12);
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Noto Sans KR", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 14px;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 14px;
+        align-items: start;
+      }
+
+      /* ---------- stage ---------- */
+      .stage-wrap { min-width: 0; position: relative; }
+      .stage {
+        position: relative;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        background: #6ec1f5;
+        aspect-ratio: 16 / 9;
+      }
+      .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+      .bcast-bar {
+        position: absolute; top: 0; left: 0; right: 0;
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 12px;
+        background: linear-gradient(180deg, rgba(5, 10, 25, 0.55), rgba(5, 10, 25, 0));
+        color: #fff;
+        pointer-events: none;
+      }
+      .live-badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--accent); color: #fff;
+        font-weight: 900; font-size: 13px; letter-spacing: 0.08em;
+        padding: 5px 10px; border-radius: 6px;
+      }
+      .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pulse 1.2s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+      .bcast-title { font-weight: 900; font-size: clamp(13px, 2.2vw, 18px); text-shadow: 0 1px 6px rgba(0,0,0,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bcast-title .t-short { display: none; }
+      .bcast-meta { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+      .meta-chip {
+        background: rgba(5, 10, 25, 0.55); color: #fff;
+        font-size: 12px; font-weight: 700;
+        padding: 5px 9px; border-radius: 999px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      /* leaderboard */
+      .board {
+        position: absolute; top: 52px; left: 12px;
+        width: 218px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        backdrop-filter: blur(6px);
+      }
+      .board-head {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 7px 10px;
+        font-size: 12px; font-weight: 900; letter-spacing: 0.04em;
+        border-bottom: 1px solid var(--line);
+      }
+      .board-head .lap { color: var(--accent); font-variant-numeric: tabular-nums; }
+      .board-row {
+        display: grid; grid-template-columns: 24px 10px 1fr auto; align-items: center; gap: 7px;
+        width: 100%; text-align: left;
+        padding: 6px 10px; border: 0; background: transparent; color: var(--ink);
+        font-family: inherit; font-size: 13px; cursor: pointer;
+        border-bottom: 1px solid var(--line);
+      }
+      .board-row:last-child { border-bottom: 0; }
+      .board-row:hover { background: var(--chip); }
+      .board-row.focused { background: var(--chip); box-shadow: inset 3px 0 0 var(--gold); }
+      .board-row .rk { font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; }
+      .board-row .rk.r1 { color: var(--gold); }
+      .board-row .dot { width: 10px; height: 10px; border-radius: 3px; }
+      .board-row .nm { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .board-row .nm small { display: block; font-weight: 500; font-size: 11px; color: var(--ink-dim); }
+      .board-row .gap { font-size: 12px; color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .board-row.fin .gap { color: var(--teal); font-weight: 700; }
+
+      /* commentary caption */
+      .caption {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        bottom: 14px; width: min(92%, 640px);
+        text-align: center; pointer-events: none;
+      }
+      .caption-inner {
+        display: inline-block;
+        background: rgba(5, 10, 25, 0.78); color: #fff;
+        font-size: clamp(13px, 2.4vw, 17px); font-weight: 700; line-height: 1.45;
+        padding: 9px 16px; border-radius: 8px;
+        transition: opacity 0.35s ease;
+      }
+      .caption-inner b { color: #ffd76a; }
+      .caption.who .caption-inner { box-shadow: inset 0 -3px 0 var(--gold); }
+
+      /* countdown + finish overlays */
+      .big-overlay {
+        position: absolute; inset: 0; display: none;
+        align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+        background: rgba(5, 10, 25, 0.35); color: #fff; text-align: center; padding: 16px;
+      }
+      .big-overlay.show { display: flex; }
+      .count-num { font-family: "Black Han Sans", sans-serif; font-size: clamp(64px, 14vw, 130px); line-height: 1; text-shadow: 0 6px 30px rgba(0,0,0,0.5); }
+      .count-sub { font-weight: 900; font-size: clamp(14px, 2.6vw, 20px); letter-spacing: 0.06em; }
+      .results {
+        background: var(--panel); color: var(--ink);
+        border-radius: 12px; padding: 16px 18px; width: min(92%, 420px);
+        box-shadow: var(--shadow); text-align: left;
+      }
+      .results h2 { margin: 0 0 4px; font-family: "Black Han Sans", sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0.02em; }
+      .results p { margin: 0 0 10px; font-size: 13px; color: var(--ink-dim); }
+      .results ol { margin: 0; padding: 0; list-style: none; }
+      .results li { display: flex; align-items: center; gap: 9px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+      .results li:last-child { border-bottom: 0; }
+      .results .rk { font-weight: 900; width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+      .results .dot { width: 10px; height: 10px; border-radius: 3px; }
+      .results .tm { margin-left: auto; color: var(--ink-dim); font-variant-numeric: tabular-nums; font-size: 13px; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer;
+        font-family: inherit; font-weight: 900; font-size: 14px;
+        border-radius: 8px; padding: 10px 18px;
+        background: var(--accent); color: #fff;
+      }
+      .btn:active { transform: translateY(1px); }
+
+      .hearts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .heart {
+        position: absolute; bottom: 8px; color: #ff5f8f;
+        font-size: 20px; animation: floatUp 1.6s ease-out forwards;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      }
+      @keyframes floatUp {
+        0% { transform: translateY(0) scale(0.7); opacity: 0; }
+        15% { opacity: 1; }
+        100% { transform: translateY(-190px) scale(1.15) rotate(8deg); opacity: 0; }
+      }
+
+      /* controls */
+      .controls {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        margin-top: 10px;
+      }
+      .ctl-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: var(--panel-solid); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 8px;
+        font-family: inherit; font-weight: 700; font-size: 13.5px;
+        padding: 8px 13px; cursor: pointer; min-height: 38px;
+      }
+      .ctl-btn:hover { border-color: var(--ink-dim); }
+      .ctl-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .ctl-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+      .focus-note { font-size: 12.5px; color: var(--ink-dim); margin-left: auto; }
+
+      /* telemetry */
+      .telemetry {
+        margin-top: 10px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: grid;
+        grid-template-columns: auto 1fr 1fr auto;
+        gap: 14px 20px; align-items: center;
+      }
+      .tele-pos { text-align: center; min-width: 74px; }
+      .tele-pos .p-num { font-family: "Black Han Sans", sans-serif; font-size: 40px; line-height: 1; }
+      .tele-pos .p-num small { font-size: 18px; color: var(--ink-dim); }
+      .tele-pos .p-name { font-weight: 900; font-size: 14px; margin-top: 3px; }
+      .tele-pos .p-team { font-size: 11.5px; color: var(--ink-dim); }
+      .gauge label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink-dim); margin-bottom: 5px; }
+      .gauge label output { color: var(--ink); font-weight: 900; font-variant-numeric: tabular-nums; font-size: 13px; }
+      .gauge .track { height: 12px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+      .gauge .fill { height: 100%; border-radius: 999px; transition: width 0.12s linear; }
+      .fill.speed { background: linear-gradient(90deg, #f2b63d, #e2483d); }
+      .fill.mana { background: linear-gradient(90deg, #37b6ff, #7a5cff); }
+      .fill.mana.low { background: linear-gradient(90deg, #ff9d5c, #e2483d); }
+      .tele-lap { text-align: right; font-variant-numeric: tabular-nums; }
+      .tele-lap .l-num { font-family: "Black Han Sans", sans-serif; font-size: 26px; line-height: 1.1; }
+      .tele-lap .l-sub { font-size: 12px; color: var(--ink-dim); font-weight: 700; }
+      .progress-wrap { grid-column: 1 / -1; }
+      .progress-label { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--ink-dim); margin-bottom: 5px; }
+      .progress-track { position: relative; height: 10px; border-radius: 999px; background: var(--chip); }
+      .progress-track .seg { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--line); }
+      .progress-dot {
+        position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%;
+        transform: translate(-50%, -50%);
+        border: 2px solid var(--panel-solid);
+        transition: left 0.15s linear;
+      }
+      .progress-dot.me { width: 17px; height: 17px; z-index: 2; }
+
+      /* ---------- chat ---------- */
+      .chat {
+        background: var(--panel-solid);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        display: flex; flex-direction: column;
+        height: calc(100vh - 28px); max-height: 860px; min-height: 420px;
+        overflow: hidden;
+        position: sticky; top: 14px;
+      }
+      .chat-head {
+        padding: 12px 14px; border-bottom: 1px solid var(--line);
+        display: flex; align-items: center; gap: 8px;
+      }
+      .chat-head h2 { margin: 0; font-size: 15px; font-weight: 900; }
+      .chat-head .cnt { margin-left: auto; font-size: 12px; color: var(--ink-dim); font-weight: 700; font-variant-numeric: tabular-nums; }
+      .chat-list {
+        flex: 1; overflow-y: auto; padding: 10px 12px;
+        display: flex; flex-direction: column; gap: 7px;
+        background: var(--chat-bg);
+        overscroll-behavior: contain;
+      }
+      .chat-msg { font-size: 13.5px; line-height: 1.45; word-break: break-word; animation: chatIn 0.25s ease; }
+      @keyframes chatIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+      .chat-msg .nick { font-weight: 900; margin-right: 6px; }
+      .chat-msg.sys { color: var(--ink-dim); font-size: 12.5px; }
+      .chat-msg.event { background: var(--chip); border-radius: 7px; padding: 5px 8px; margin: 0 -2px; }
+      .chat-msg.mine .nick { color: var(--accent); }
+      .chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+      .chat-form input {
+        flex: 1; min-width: 0;
+        font-family: inherit; font-size: 14px;
+        padding: 9px 11px; border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--chat-bg); color: var(--ink);
+        min-height: 40px;
+      }
+      .chat-form button {
+        border: 0; border-radius: 8px; cursor: pointer;
+        background: var(--ink); color: var(--bg);
+        font-family: inherit; font-weight: 900; font-size: 13.5px;
+        padding: 0 16px; min-height: 40px;
+      }
+      @media (prefers-color-scheme: dark) { .chat-form button { background: #eef1ff; color: #141a38; } }
+
+      .race-info { margin-top: 12px; font-size: 13px; color: var(--ink-dim); line-height: 1.6; }
+      .race-info b { color: var(--ink); }
+
+      /* ---------- responsive ---------- */
+      @media (max-width: 900px) {
+        .layout { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
+        .chat { position: static; height: 380px; min-height: 0; }
+        .board { position: static; width: auto; margin-top: 10px; }
+        .board-row { font-size: 13px; padding: 6px 10px; }
+        .telemetry { grid-template-columns: auto 1fr; }
+        .tele-lap { text-align: left; }
+        .bcast-title { font-size: 13px; }
+        .bcast-title .t-full { display: none; }
+        .bcast-title .t-short { display: inline; }
+        .meta-chip.hide-s { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .live-dot, .heart, .chat-msg { animation: none; }
+        .gauge .fill, .progress-dot { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <div class="stage-wrap">
+        <section class="stage" aria-label="레이스 중계 화면">
+          <canvas id="raceCanvas"></canvas>
+
+          <div class="bcast-bar">
+            <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+            <span class="bcast-title"><span class="t-full">비행마법학원 빗자루 레이싱 · 그랑프리 결승</span><span class="t-short">비행마법학원 레이싱 · 결승 생중계</span></span>
+            <span class="bcast-meta">
+              <span class="meta-chip hide-s" id="raceClock">00:00.0</span>
+              <span class="meta-chip" id="viewerChip">시청 12,483</span>
+            </span>
+          </div>
+
+          <div class="caption" id="captionBox"><span class="caption-inner" id="captionText">중계를 시작합니다.</span></div>
+
+          <div class="hearts" id="hearts"></div>
+
+          <div class="big-overlay" id="countOverlay">
+            <div class="count-num" id="countNum">3</div>
+            <div class="count-sub">비행마법학원 그랑프리 결승 · 전원 빗자루 시동!</div>
+          </div>
+
+          <div class="big-overlay" id="finishOverlay">
+            <div class="results">
+              <h2 id="resultTitle">세라 우승!</h2>
+              <p id="resultSub">비행마법학원 그랑프리 결승 · 최종 결과</p>
+              <ol id="resultList"></ol>
+              <div style="margin-top:14px; text-align:right;">
+                <button class="btn" id="againBtn" type="button">한 번 더 레이스</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="board" role="group" aria-label="실시간 순위표">
+          <div class="board-head"><span>실시간 순위</span><span class="lap" id="boardLap">LAP 1/3</span></div>
+          <div id="boardRows"></div>
+        </div>
+
+        <div class="controls">
+          <button class="ctl-btn primary" id="playBtn" type="button">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+            <span id="playLabel">일시정지</span>
+          </button>
+          <button class="ctl-btn" id="speedBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5l7 7-7 7V5zm9 0l7 7-7 7V5z"/></svg>
+            <span id="speedLabel">배속 1x</span>
+          </button>
+          <button class="ctl-btn" id="cheerBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.6 6.7C19.5 16.3 12 21 12 21z" transform="scale(0.92) translate(1,0)"/></svg>
+            <span>응원하기</span>
+          </button>
+          <button class="ctl-btn" id="restartBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V1L6 7l6 6V9a6 6 0 1 1-6 6H4a8 8 0 1 0 8-10z"/></svg>
+            <span>처음부터</span>
+          </button>
+          <span class="focus-note">순위표에서 선수를 누르면 그 선수를 따라가는 중계 카메라로 바뀝니다.</span>
+        </div>
+
+        <section class="telemetry" aria-label="주행 정보">
+          <div class="tele-pos">
+            <div class="p-num"><span id="tPos">-</span><small> / 6위</small></div>
+            <div class="p-name" id="tName">세라</div>
+            <div class="p-team" id="tTeam">불꽃반 · 3학년</div>
+          </div>
+          <div class="gauge">
+            <label>속도 <output id="tSpeed">0 km/h</output></label>
+            <div class="track"><div class="fill speed" id="speedFill" style="width:0%"></div></div>
+          </div>
+          <div class="gauge">
+            <label>마력 <output id="tMana">100%</output></label>
+            <div class="track"><div class="fill mana" id="manaFill" style="width:100%"></div></div>
+          </div>
+          <div class="tele-lap">
+            <div class="l-num" id="tLap">LAP 1/3</div>
+            <div class="l-sub" id="tRemain">남은 거리 4,500m</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>출발</span><span>결승선까지 진행도 (랩 포함)</span><span>결승</span></div>
+            <div class="progress-track" id="progressTrack"></div>
+          </div>
+        </section>
+
+        <p class="race-info">
+          <b>경기 안내</b> — 하늘 위 마법 링 18개를 통과하는 3랩 스프린트 레이스입니다.
+          링을 통과하면 빗자루에 마력이 충전돼 잠시 부스트가 걸리고, 마력이 바닥나면 속도가 떨어집니다.
+          선두 다툼이 벌어질 때마다 중계 자막과 채팅이 함께 달아오릅니다.
+        </p>
+      </div>
+
+      <aside class="chat" aria-label="실시간 채팅">
+        <div class="chat-head">
+          <h2>실시간 채팅</h2>
+          <span class="cnt" id="chatCnt">채팅 0</span>
+        </div>
+        <div class="chat-list" id="chatList"></div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" maxlength="80" placeholder="채팅을 입력하세요" autocomplete="off" aria-label="채팅 입력" />
+          <button type="submit">전송</button>
+        </form>
+      </aside>
+    </div>
+
+    <script>
+    (function () {
+      "use strict";
+
+      /* ================= race setup ================= */
+      var LAP_LEN = 1500;          // metres per lap
+      var LAPS = 3;
+      var TOTAL = LAP_LEN * LAPS;
+      var RING_EVERY = 250;        // ring every 250 m
+      var MAX_SPEED_SHOW = 170;    // km/h for gauge scale
+
+      var DEFS = [
+        { name: "세라", team: "불꽃반 · 3학년", color: "#e2483d", hair: "#5a2d16", base: 33.0, skill: 0.95 },
+        { name: "루나", team: "달빛반 · 3학년", color: "#2f6fd0", hair: "#20264a", base: 33.4, skill: 0.93 },
+        { name: "카이", team: "바람반 · 2학년", color: "#20242e", hair: "#111111", base: 32.6, skill: 0.90 },
+        { name: "미아", team: "숲반 · 2학년",   color: "#2e9e5b", hair: "#7a3b12", base: 32.2, skill: 0.88 },
+        { name: "리아", team: "별반 · 1학년",   color: "#e2709e", hair: "#8a2d4f", base: 31.8, skill: 0.86 },
+        { name: "준",   team: "물결반 · 1학년", color: "#d99a16", hair: "#3a3a3a", base: 31.4, skill: 0.84 }
+      ];
+
+      var racers, focusIdx, running, started, finishedAll, raceTime, timeScale;
+      var camDist, viewers, chatCount, lastLeader, prevRanks, captionTimer, genericTimer;
+      var particles = [];
+
+      function resetRace() {
+        racers = DEFS.map(function (d, i) {
+          return {
+            def: d, idx: i,
+            dist: -i * 2, speed: 0, mana: 100,
+            boostT: 0, gust: 0, gustT: Math.random() * 2,
+            nextRing: 1, lap: 1, finished: false, finishTime: 0,
+            bobPhase: Math.random() * Math.PI * 2,
+            rank: i + 1
+          };
+        });
+        focusIdx = 0;
+        running = true; started = false; finishedAll = false;
+        raceTime = 0; timeScale = 1;
+        camDist = 0; viewers = 12483; lastLeader = -1;
+        prevRanks = racers.map(function (r) { return r.rank; });
+        particles = [];
+        document.getElementById("finishOverlay").classList.remove("show");
+        setPlayUI();
+        document.getElementById("speedLabel").textContent = "배속 1x";
+        buildBoard(); buildProgress();
+        say("중계를 시작합니다. 비행마법학원 그랑프리 결승, 곧 출발합니다!", true);
+      }
+
+      /* ================= dom refs ================= */
+      var $ = function (id) { return document.getElementById(id); };
+      var canvas = $("raceCanvas"), ctx = canvas.getContext("2d");
+      var boardRows = $("boardRows"), chatList = $("chatList");
+
+      function buildBoard() {
+        boardRows.innerHTML = "";
+        racers.forEach(function (r) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "board-row"; b.dataset.idx = r.idx;
+          b.innerHTML =
+            '<span class="rk"></span>' +
+            '<span class="dot" style="background:' + r.def.color + '"></span>' +
+            '<span class="nm">' + r.def.name + "<small>" + r.def.team + "</small></span>" +
+            '<span class="gap"></span>';
+          b.addEventListener("click", function () {
+            focusIdx = r.idx;
+            say("중계 카메라, <b>" + r.def.name + "</b> 선수를 따라갑니다.", false);
+          });
+          boardRows.appendChild(b);
+        });
+      }
+
+      function buildProgress() {
+        var track = $("progressTrack");
+        track.innerHTML = "";
+        for (var i = 1; i < LAPS; i++) {
+          var seg = document.createElement("span");
+          seg.className = "seg"; seg.style.left = (i / LAPS * 100) + "%";
+          track.appendChild(seg);
+        }
+        racers.forEach(function (r) {
+          var d = document.createElement("span");
+          d.className = "progress-dot" + (r.idx === 0 ? " me" : "");
+          d.style.background = r.def.color; d.dataset.idx = r.idx;
+          track.appendChild(d);
+        });
+      }
+
+      /* ================= commentary & chat ================= */
+      var captionBox = $("captionBox"), captionText = $("captionText");
+      function say(html, who) {
+        captionText.innerHTML = html;
+        captionBox.classList.toggle("who", !!who);
+        captionText.style.opacity = "1";
+        clearTimeout(captionTimer);
+        captionTimer = setTimeout(function () { captionText.style.opacity = "0.55"; }, 5200);
+      }
+
+      var NICKS = ["하늘덕후", "빗자루장인", "마법학교졸업생", "구름위산책", "별빛수집가", "바람타는중", "링사냥꾼", "세라팬클럽회장", "야간비행자", "호그와트지망생", "마력충전중", "구름빵", "결승선지킴이", "바람의자손", "연습생마법사"];
+      var NICK_COLORS = ["#e2483d", "#2f6fd0", "#2e9e5b", "#d99a16", "#e2709e", "#0e8a7b", "#7a5cff", "#c2622a"];
+      var CHAT_POOL = [
+        "와 속도 미쳤다", "방금 링 통과 봤어? 짜릿", "심장 쫄깃하다 진짜", "이게 마법 레이싱이지",
+        "중계 퀄리티 실화냐", "바람 소리까지 들리는 것 같음", "오늘 경기 레전드 각",
+        "부스트 타이밍 예술이네", "결승선에서 보자 ㄱㄱ", "손바닥에 땀 남",
+        "마력 관리가 승부처다", "저 커브에서 승부 갈릴 듯", "응원 채팅 속도 봐 ㅋㅋ",
+        "누가 이겨도 이상하지 않은 경기", "아카데미 축제 하이라이트 인정"
+      ];
+      var CHEER_POOL = ["가자!!!", "화이팅!!", "이겨라!!!", "최고다 진짜", "레전드 가보자고", "믿고 있었다고!!"];
+
+      function addChat(nick, text, cls) {
+        var div = document.createElement("div");
+        div.className = "chat-msg" + (cls ? " " + cls : "");
+        if (nick) {
+          var color = NICK_COLORS[Math.abs(hashCode(nick)) % NICK_COLORS.length];
+          div.innerHTML = '<span class="nick" style="color:' + color + '">' + escapeHtml(nick) + "</span>" + escapeHtml(text);
+        } else {
+          div.textContent = text;
+        }
+        chatList.appendChild(div);
+        while (chatList.children.length > 90) chatList.removeChild(chatList.firstChild);
+        chatList.scrollTop = chatList.scrollHeight;
+        chatCount++;
+        $("chatCnt").textContent = "채팅 " + chatCount.toLocaleString("ko-KR");
+      }
+      function hashCode(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function randomChat() {
+        var nick = NICKS[(Math.random() * NICKS.length) | 0];
+        var focus = racers[focusIdx];
+        var roll = Math.random();
+        var text;
+        if (roll < 0.34) {
+          text = focus.def.name + " " + CHEER_POOL[(Math.random() * CHEER_POOL.length) | 0];
+        } else if (roll < 0.5) {
+          var r = racers[(Math.random() * racers.length) | 0];
+          text = r.def.name + " " + CHEER_POOL[(Math.random() * CHEER_POOL.length) | 0];
+        } else {
+          text = CHAT_POOL[(Math.random() * CHAT_POOL.length) | 0];
+        }
+        addChat(nick, text, "");
+      }
+      function chatBurst(n, focusName) {
+        for (var i = 0; i < n; i++) {
+          (function (delay) {
+            setTimeout(function () {
+              var nick = NICKS[(Math.random() * NICKS.length) | 0];
+              var text = focusName
+                ? focusName + " " + CHEER_POOL[(Math.random() * CHEER_POOL.length) | 0]
+                : CHAT_POOL[(Math.random() * CHAT_POOL.length) | 0];
+              addChat(nick, text, "");
+            }, delay);
+          })(i * 260);
+        }
+      }
+
+      /* ================= simulation ================= */
+      function fmtTime(t) {
+        var m = Math.floor(t / 60), s = t - m * 60;
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s.toFixed(1);
+      }
+
+      function step(dt) {
+        raceTime += dt;
+        var leader = racers[0];
+        racers.forEach(function (r) { if (r.dist > leader.dist) leader = r; });
+
+        racers.forEach(function (r) {
+          if (r.finished) { r.speed *= Math.pow(0.4, dt); return; }
+          // gusts of wind: random push every few seconds
+          r.gustT -= dt;
+          if (r.gustT <= 0) { r.gust = (Math.random() - 0.42) * 3.2; r.gustT = 1.6 + Math.random() * 2.6; }
+          // rubber banding keeps the pack close
+          var behind = leader.dist - r.dist;
+          var rubber = Math.max(-1.6, Math.min(2.6, behind * 0.012));
+          var target = r.def.base + r.gust + rubber;
+          if (r.boostT > 0) { target += 6.5; r.boostT -= dt; }
+          if (r.mana < 15) target -= 2.2;                 // low mana = tired broom
+          r.speed += (target - r.speed) * Math.min(1, dt * 1.4);
+          r.dist += r.speed * dt;
+          // mana: boost drains, cruising regens
+          if (r.boostT > 0) r.mana = Math.max(0, r.mana - dt * 16);
+          else r.mana = Math.min(100, r.mana + dt * 5.5);
+          // ring pass -> boost
+          if (r.dist >= r.nextRing * RING_EVERY && r.nextRing * RING_EVERY < TOTAL) {
+            r.nextRing++;
+            if (r.mana > 25) {
+              r.boostT = 1.5;
+              spawnSparkles(r, 10);
+              if (r.idx === focusIdx) {
+                say("<b>" + r.def.name + "</b>, 마법 링 통과! 마력이 충전되며 부스트가 걸립니다!", false);
+              }
+            }
+          }
+          // lap / finish
+          var newLap = Math.min(LAPS, Math.floor(Math.max(0, r.dist) / LAP_LEN) + 1);
+          if (newLap > r.lap) {
+            r.lap = newLap;
+            if (r.idx === focusIdx || r === leader) {
+              if (newLap === LAPS) say("마지막 랩입니다! <b>" + r.def.name + "</b>, 파이널 랩 돌입!", true);
+              else say("<b>" + r.def.name + "</b>, " + newLap + "랩에 들어갑니다.", false);
+              chatBurst(3, r.def.name);
+            }
+          }
+          if (r.dist >= TOTAL && !r.finished) {
+            r.finished = true; r.finishTime = raceTime;
+            onFinish(r);
+          }
+        });
+
+        // ranks
+        var sorted = racers.slice().sort(function (a, b) { return b.dist - a.dist; });
+        sorted.forEach(function (r, i) { r.rank = i + 1; });
+        var newLeader = sorted[0];
+        if (lastLeader !== -1 && newLeader.idx !== lastLeader && started && !newLeader.finished) {
+          say("선두 교체! <b>" + newLeader.def.name + "</b> 선수가 1위로 올라섭니다!", true);
+          addChat(null, "⚑ 선두 교체 — " + newLeader.def.name + " 1위 등극", "sys event");
+          chatBurst(4, newLeader.def.name);
+          viewers += 300 + ((Math.random() * 500) | 0);
+        }
+        lastLeader = newLeader.idx;
+        // focused racer overtake callout
+        var f = racers[focusIdx];
+        if (started && prevRanks[focusIdx] > f.rank && f.rank <= 3 && !f.finished) {
+          say("<b>" + f.def.name + "</b>, 추월 성공! 현재 " + f.rank + "위까지 올라왔습니다!", true);
+        }
+        prevRanks = racers.map(function (r) { return r.rank; });
+
+        if (!finishedAll && racers.every(function (r) { return r.finished; })) {
+          finishedAll = true;
+          showResults(sorted);
+        }
+
+        // camera follows focused racer smoothly
+        var targetCam = racers[focusIdx].dist;
+        camDist += (targetCam - camDist) * Math.min(1, dt * 3);
+
+        // particles
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var p = particles[i];
+          p.life -= dt; p.x -= p.vx * dt; p.y += p.vy * dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+        // cruise sparkles for boosted racers
+        racers.forEach(function (r) { if (r.boostT > 0 && Math.random() < 0.5) spawnSparkles(r, 1); });
+
+        // viewers drift
+        if (Math.random() < dt * 0.7) viewers = Math.max(9000, viewers + ((Math.random() * 160 - 55) | 0));
+      }
+
+      function onFinish(r) {
+        var sorted = racers.slice().sort(function (a, b) { return b.dist - a.dist; });
+        var place = sorted.indexOf(r) + 1;
+        if (place === 1) {
+          say("결승선 통과! <b>" + r.def.name + "</b> 선수가 비행마법학원 그랑프리 우승을 차지합니다!", true);
+          addChat(null, "⚑ " + r.def.name + " 우승 확정! 기록 " + fmtTime(r.finishTime), "sys event");
+          chatBurst(7, r.def.name);
+          viewers += 900;
+          confetti();
+        } else {
+          say("<b>" + r.def.name + "</b>, " + place + "위로 결승선을 통과합니다. 기록 " + fmtTime(r.finishTime) + "!", false);
+          addChat(null, "⚑ " + r.def.name + " " + place + "위 피니시 — " + fmtTime(r.finishTime), "sys event");
+        }
+      }
+
+      function showResults(sorted) {
+        var winner = sorted[0];
+        $("resultTitle").textContent = winner.def.name + " 우승!";
+        $("resultSub").textContent = "비행마법학원 그랑프리 결승 · 최종 결과 · 우승 기록 " + fmtTime(winner.finishTime);
+        var ol = $("resultList"); ol.innerHTML = "";
+        sorted.forEach(function (r, i) {
+          var li = document.createElement("li");
+          li.innerHTML =
+            '<span class="rk">' + (i + 1) + '</span>' +
+            '<span class="dot" style="background:' + r.def.color + '"></span>' +
+            "<span><b>" + r.def.name + "</b> · " + r.def.team + "</span>" +
+            '<span class="tm">' + fmtTime(r.finishTime) + "</span>";
+          ol.appendChild(li);
+        });
+        $("finishOverlay").classList.add("show");
+        say("모든 선수가 완주했습니다. 오늘의 우승자는 <b>" + winner.def.name + "</b> 선수입니다!", true);
+      }
+
+      /* ================= canvas drawing ================= */
+      var W = 0, H = 0, DPR = 1;
+      function resize() {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        W = rect.width; H = rect.height;
+        canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      new ResizeObserver(resize).observe(canvas.parentElement);
+
+      var darkMode = window.matchMedia("(prefers-color-scheme: dark)");
+      function trackY(dist) { return H * 0.52 + Math.sin(dist * 0.011) * H * 0.13; }
+
+      var clouds = [];
+      for (var ci = 0; ci < 26; ci++) {
+        clouds.push({ x: Math.random() * 2400, y: Math.random(), s: 0.5 + Math.random() * 1.1, par: 0.15 + Math.random() * 0.45 });
+      }
+
+      function drawCloud(x, y, s, alpha) {
+        ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = darkMode.matches ? "#aab4e8" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, 16 * s, 0, Math.PI * 2);
+        ctx.arc(x + 20 * s, y + 3 * s, 12 * s, 0, Math.PI * 2);
+        ctx.arc(x - 20 * s, y + 4 * s, 11 * s, 0, Math.PI * 2);
+        ctx.arc(x + 4 * s, y - 8 * s, 12 * s, 0, Math.PI * 2);
+        ctx.fill(); ctx.restore();
+      }
+
+      function drawCastle(cam) {
+        var baseY = H * 0.62;
+        var off = -((cam * 0.12) % 900);
+        ctx.save();
+        ctx.fillStyle = darkMode.matches ? "rgba(24,28,64,0.85)" : "rgba(90,110,160,0.5)";
+        for (var k = -1; k < 3; k++) {
+          var bx = off + k * 900 + 480;
+          ctx.beginPath();
+          ctx.moveTo(bx - 130, baseY);
+          ctx.lineTo(bx - 130, baseY - 52); ctx.lineTo(bx - 96, baseY - 52); ctx.lineTo(bx - 96, baseY - 96);
+          ctx.lineTo(bx - 78, baseY - 122); ctx.lineTo(bx - 60, baseY - 96); ctx.lineTo(bx - 60, baseY - 60);
+          ctx.lineTo(bx + 60, baseY - 60); ctx.lineTo(bx + 60, baseY - 104); ctx.lineTo(bx + 78, baseY - 128);
+          ctx.lineTo(bx + 96, baseY - 104); ctx.lineTo(bx + 96, baseY - 52); ctx.lineTo(bx + 130, baseY - 52);
+          ctx.lineTo(bx + 130, baseY);
+          ctx.closePath(); ctx.fill();
+          // windows
+          ctx.fillStyle = darkMode.matches ? "rgba(255,205,90,0.9)" : "rgba(255,240,190,0.85)";
+          ctx.fillRect(bx - 82, baseY - 100, 5, 8); ctx.fillRect(bx + 72, baseY - 108, 5, 8);
+          ctx.fillRect(bx - 4, baseY - 46, 6, 9);
+          ctx.fillStyle = darkMode.matches ? "rgba(24,28,64,0.85)" : "rgba(90,110,160,0.5)";
+        }
+        ctx.restore();
+      }
+
+      function spawnSparkles(r, n) {
+        for (var i = 0; i < n; i++) {
+          particles.push({
+            dist: r.dist - 4 - Math.random() * 6,
+            off: (r.idx - 2.5) * 13 + (Math.random() - 0.5) * 10,
+            x: 0, y: 0, vx: 14 + Math.random() * 10, vy: (Math.random() - 0.5) * 8,
+            life: 0.5 + Math.random() * 0.5, max: 1,
+            color: r.def.color, size: 1.6 + Math.random() * 2.2
+          });
+          var p = particles[particles.length - 1]; p.max = p.life;
+        }
+      }
+      function confetti() {
+        var f = racers[focusIdx];
+        for (var i = 0; i < 60; i++) {
+          particles.push({
+            dist: f.dist + (Math.random() - 0.3) * 90, off: (Math.random() - 0.5) * 130,
+            x: 0, y: 0, vx: 4 + Math.random() * 8, vy: 12 + Math.random() * 22,
+            life: 1.2 + Math.random(), max: 1.6,
+            color: DEFS[i % DEFS.length].color, size: 2 + Math.random() * 3
+          });
+          var p = particles[particles.length - 1]; p.max = p.life;
+        }
+      }
+
+      function drawRacer(x, y, r, t) {
+        var bob = Math.sin(t * 3.2 + r.bobPhase) * 3;
+        y += bob;
+        var c = r.def.color;
+        ctx.save(); ctx.translate(x, y);
+        // sparkle boost flame
+        if (r.boostT > 0) {
+          var grad = ctx.createLinearGradient(-58, 0, -18, 0);
+          grad.addColorStop(0, "rgba(255,170,40,0)");
+          grad.addColorStop(1, "rgba(255,170,40,0.85)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-58, 2 + Math.sin(t * 30) * 2); ctx.lineTo(-16, -3); ctx.lineTo(-16, 7);
+          ctx.closePath(); ctx.fill();
+        }
+        // broom
+        ctx.strokeStyle = "#8a5a26"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-34, 8); ctx.lineTo(30, 2); ctx.stroke();
+        ctx.fillStyle = "#c9973f";
+        ctx.beginPath();
+        ctx.moveTo(-34, 8); ctx.lineTo(-48, 2); ctx.lineTo(-50, 9); ctx.lineTo(-48, 15); ctx.lineTo(-35, 12);
+        ctx.closePath(); ctx.fill();
+        // legs
+        ctx.strokeStyle = "#2b2b33"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-2, 6); ctx.lineTo(6, 13); ctx.lineTo(13, 12); ctx.stroke();
+        // cloak (body)
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.moveTo(-14, 6); ctx.quadraticCurveTo(-20, -8, -4, -13);
+        ctx.lineTo(10, -11); ctx.quadraticCurveTo(14, 0, 8, 7);
+        ctx.closePath(); ctx.fill();
+        // scarf flutter
+        ctx.strokeStyle = c; ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(-4, -11);
+        ctx.quadraticCurveTo(-16, -13 + Math.sin(t * 9 + r.bobPhase) * 3, -26, -9 + Math.sin(t * 9 + r.bobPhase + 1) * 4);
+        ctx.stroke();
+        // head + hair
+        ctx.fillStyle = "#ffd9b3";
+        ctx.beginPath(); ctx.arc(6, -17, 6.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = r.def.hair;
+        ctx.beginPath(); ctx.arc(4.4, -18.6, 6.2, Math.PI, Math.PI * 1.95); ctx.fill();
+        ctx.fillRect(-2.4, -19, 3.4, 10);
+        // pointed hat
+        ctx.fillStyle = "#2b2340";
+        ctx.beginPath();
+        ctx.moveTo(-3, -21); ctx.lineTo(15, -21); ctx.lineTo(11, -36); ctx.lineTo(16, -33); ctx.lineTo(8, -22);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = c; ctx.fillRect(-3, -22.6, 18, 2.6);
+        ctx.restore();
+
+        // name tag
+        ctx.save();
+        ctx.font = "700 11px 'Noto Sans KR', sans-serif";
+        var label = r.rank + "위 " + r.def.name;
+        var w = ctx.measureText(label).width + 14;
+        var focused = r.idx === focusIdx;
+        ctx.fillStyle = focused ? "rgba(226,72,61,0.92)" : "rgba(8,12,28,0.66)";
+        roundRect(x - w / 2, y - 58 + bob, w, 17, 8); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(label, x, y - 49 + bob);
+        ctx.restore();
+      }
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function draw(t) {
+        if (!W) return;
+        var dark = darkMode.matches;
+        // sky
+        var sky = ctx.createLinearGradient(0, 0, 0, H);
+        if (dark) { sky.addColorStop(0, "#131a42"); sky.addColorStop(0.6, "#3a2f63"); sky.addColorStop(1, "#6e4470"); }
+        else { sky.addColorStop(0, "#57b6f2"); sky.addColorStop(0.6, "#a5dcf7"); sky.addColorStop(1, "#e8f7ff"); }
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // sun / moon
+        ctx.save();
+        ctx.fillStyle = dark ? "#f4f0d8" : "#fff3b0";
+        ctx.shadowColor = dark ? "#f4f0d8" : "#ffd94d"; ctx.shadowBlur = 26;
+        ctx.beginPath(); ctx.arc(W * 0.84, H * 0.16, dark ? 17 : 24, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        if (dark) {
+          ctx.fillStyle = "rgba(255,255,255,0.8)";
+          for (var si = 0; si < 40; si++) {
+            var sx = (si * 173.3) % W, sy = (si * 97.7) % (H * 0.5);
+            ctx.globalAlpha = 0.35 + ((si * 7) % 10) / 18;
+            ctx.fillRect(sx, sy, 2, 2);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        var ppm = W / 300;                       // pixels per metre
+        var focusX = W * 0.36;
+        function sx(dist) { return focusX + (dist - camDist) * ppm; }
+
+        drawCastle(camDist);
+        // clouds behind
+        clouds.forEach(function (cl) {
+          var cx = ((cl.x - camDist * cl.par * 2.2) % (W + 320) + (W + 320)) % (W + 320) - 160;
+          drawCloud(cx, 20 + cl.y * H * 0.42, cl.s, dark ? 0.16 : 0.55);
+        });
+
+        // racing line
+        ctx.save();
+        ctx.strokeStyle = dark ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 2; ctx.setLineDash([3, 11]);
+        ctx.beginPath();
+        for (var gx = -20; gx <= W + 20; gx += 14) {
+          var gd = camDist + (gx - focusX) / ppm;
+          var gy = trackY(gd);
+          if (gx === -20) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+        }
+        ctx.stroke(); ctx.restore();
+
+        // rings
+        var firstRing = Math.max(1, Math.floor((camDist - 130) / RING_EVERY));
+        var lastRing = Math.ceil((camDist + 220) / RING_EVERY);
+        for (var ri = firstRing; ri <= lastRing; ri++) {
+          var rd = ri * RING_EVERY;
+          if (rd >= TOTAL) continue;
+          var rx = sx(rd), ry = trackY(rd);
+          if (rx < -50 || rx > W + 50) continue;
+          var passed = racers[focusIdx].dist > rd;
+          ctx.save();
+          ctx.strokeStyle = passed ? "rgba(180,190,205,0.55)" : "#f6c945";
+          ctx.lineWidth = passed ? 3 : 5;
+          ctx.shadowColor = passed ? "transparent" : "#f6c945";
+          ctx.shadowBlur = passed ? 0 : 14;
+          ctx.beginPath(); ctx.ellipse(rx, ry, 13, 30, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          ctx.save();
+          ctx.font = "900 10px 'Noto Sans KR', sans-serif";
+          ctx.fillStyle = passed ? "rgba(255,255,255,0.5)" : "#ffe9a3";
+          ctx.textAlign = "center";
+          ctx.fillText(ri + "번 링", rx, ry - 40);
+          ctx.restore();
+        }
+
+        // finish line
+        if (sx(TOTAL) > -60 && sx(TOTAL) < W + 60) {
+          var fx = sx(TOTAL), fy = trackY(TOTAL);
+          ctx.save();
+          for (var fr = 0; fr < 6; fr++) for (var fc = 0; fc < 2; fc++) {
+            ctx.fillStyle = (fr + fc) % 2 ? "#141414" : "#ffffff";
+            ctx.fillRect(fx + fc * 9 - 9, fy - 46 + fr * 15, 9, 15);
+          }
+          ctx.fillStyle = "#fff"; ctx.font = "900 11px 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("FINISH", fx, fy - 56);
+          ctx.restore();
+        }
+        // start line
+        if (sx(0) > -60 && sx(0) < W + 60) {
+          var stx = sx(0);
+          ctx.save(); ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.font = "900 11px 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("START", stx, trackY(0) - 52); ctx.restore();
+        }
+
+        // particles (behind racers)
+        particles.forEach(function (p) {
+          var px = sx(p.dist), py = trackY(p.dist) + p.off;
+          if (px < -20 || px > W + 20) return;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.max);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(px, py, p.size, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+
+        // racers, far lane first
+        var order = racers.slice().sort(function (a, b) { return a.idx - b.idx; });
+        order.forEach(function (r) {
+          var rx = sx(r.dist), ry = trackY(r.dist) + (r.idx - 2.5) * 13;
+          if (rx < -70 || rx > W + 70) return;
+          drawRacer(rx, ry, r, t);
+        });
+
+        // cloud sea at the bottom
+        ctx.save();
+        var seaY = H * 0.9;
+        ctx.fillStyle = dark ? "rgba(38,42,84,0.9)" : "rgba(255,255,255,0.92)";
+        ctx.beginPath(); ctx.moveTo(0, H);
+        for (var wx = 0; wx <= W; wx += 26) {
+          ctx.arc(wx, seaY + Math.sin(wx * 0.02 + t * 0.7) * 4, 26, Math.PI, 0);
+        }
+        ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      /* ================= hud updates ================= */
+      var hudTimer = 0;
+      function updateHUD() {
+        var sorted = racers.slice().sort(function (a, b) { return b.dist - a.dist; });
+        var leader = sorted[0];
+        var rows = boardRows.children;
+        sorted.forEach(function (r, i) {
+          // reorder DOM rows to match ranks
+          boardRows.appendChild(rows[r.idx] ? boardRows.querySelector('[data-idx="' + r.idx + '"]') : null);
+        });
+        racers.forEach(function (r) {
+          var row = boardRows.querySelector('[data-idx="' + r.idx + '"]');
+          if (!row) return;
+          row.querySelector(".rk").textContent = r.rank;
+          row.querySelector(".rk").className = "rk" + (r.rank === 1 ? " r1" : "");
+          row.classList.toggle("focused", r.idx === focusIdx);
+          row.classList.toggle("fin", r.finished);
+          var gapEl = row.querySelector(".gap");
+          if (r.finished) gapEl.textContent = fmtTime(r.finishTime);
+          else if (!started) gapEl.textContent = "출발 대기";
+          else if (r.rank === 1) gapEl.textContent = "선두";
+          else gapEl.textContent = "+" + Math.max(0, (leader.dist - r.dist) / Math.max(1, r.speed)).toFixed(1) + "초";
+        });
+        $("boardLap").textContent = "LAP " + Math.min(LAPS, leader.lap) + "/" + LAPS;
+        $("raceClock").textContent = fmtTime(raceTime);
+        $("viewerChip").textContent = "시청 " + viewers.toLocaleString("ko-KR");
+
+        var f = racers[focusIdx];
+        $("tPos").textContent = f.rank + "위";
+        $("tName").textContent = f.def.name;
+        $("tTeam").textContent = f.def.team;
+        var kmh = Math.round(f.speed * 3.6);
+        $("tSpeed").textContent = kmh + " km/h";
+        $("speedFill").style.width = Math.min(100, kmh / MAX_SPEED_SHOW * 100) + "%";
+        $("tMana").textContent = Math.round(f.mana) + "%";
+        var manaFill = $("manaFill");
+        manaFill.style.width = f.mana + "%";
+        manaFill.classList.toggle("low", f.mana < 30);
+        $("tLap").textContent = "LAP " + f.lap + "/" + LAPS;
+        $("tRemain").textContent = f.finished ? "완주 · " + fmtTime(f.finishTime) : "남은 거리 " + Math.max(0, Math.round(TOTAL - f.dist)).toLocaleString("ko-KR") + "m";
+
+        var dots = $("progressTrack").querySelectorAll(".progress-dot");
+        dots.forEach(function (d) {
+          var r = racers[+d.dataset.idx];
+          d.style.left = Math.min(100, Math.max(0, r.dist / TOTAL * 100)) + "%";
+          d.classList.toggle("me", r.idx === focusIdx);
+        });
+      }
+
+      /* ================= main loop ================= */
+      var lastTs = 0, chatTimer = 0;
+      function loop(ts) {
+        requestAnimationFrame(loop);
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+        if (running && started && !finishedAll) step(dt * timeScale);
+        else if (running && started && finishedAll) {
+          // gentle drift after finish for particles/camera
+          camDist += (racers[focusIdx].dist - camDist) * Math.min(1, dt * 2);
+          for (var i = particles.length - 1; i >= 0; i--) {
+            particles[i].life -= dt;
+            if (particles[i].life <= 0) particles.splice(i, 1);
+          }
+        }
+        draw(ts / 1000);
+        hudTimer -= dt;
+        if (hudTimer <= 0) { updateHUD(); hudTimer = 0.12; }
+        if (started && !finishedAll) {
+          chatTimer -= dt;
+          if (chatTimer <= 0) { randomChat(); chatTimer = 0.8 + Math.random() * 1.3; }
+        }
+      }
+
+      /* ================= countdown ================= */
+      function startCountdown() {
+        var overlay = $("countOverlay"), num = $("countNum");
+        overlay.classList.add("show");
+        var seq = ["3", "2", "1", "출발!"];
+        var i = 0;
+        say("선수들, 출발선에 섰습니다. 전교생이 지켜보는 그랑프리 결승!", true);
+        addChat(null, "⚑ 비행마법학원 그랑프리 결승, 곧 출발합니다", "sys event");
+        (function tick() {
+          if (i < seq.length) {
+            num.textContent = seq[i];
+            num.style.fontSize = seq[i] === "출발!" ? "clamp(44px, 10vw, 84px)" : "";
+            i++;
+            setTimeout(tick, seq[i - 1] === "출발!" ? 650 : 750);
+          } else {
+            overlay.classList.remove("show");
+            started = true; lastLeader = racers[0].idx;
+            say("출발! 여섯 대의 빗자루가 하늘로 솟구칩니다!", true);
+            chatBurst(5, null);
+            genericTimer = setInterval(genericCommentary, 9000);
+          }
+        })();
+      }
+
+      var GENERIC = [
+        "바람이 거세지는 구간입니다. 빗자루 중심을 잘 잡아야 합니다.",
+        "관중석의 응원 열기가 하늘까지 닿고 있습니다.",
+        "링을 놓치면 부스트 타이밍이 꼬입니다. 집중력이 관건입니다.",
+        "중위권 싸움이 치열합니다. 한 번의 추월이 순위를 바꿉니다.",
+        "마력 잔량을 보세요. 아껴 쓴 선수가 막판에 웃습니다.",
+        "구름층을 빠져나옵니다. 시야가 트이는 구간입니다."
+      ];
+      var genericIdx = 0;
+      function genericCommentary() {
+        if (!started || finishedAll || !running) return;
+        var f = racers[focusIdx];
+        say(GENERIC[genericIdx % GENERIC.length] + " 현재 카메라는 <b>" + f.def.name + "</b> 선수를 따라가고 있습니다.", false);
+        genericIdx++;
+      }
+
+      /* ================= controls ================= */
+      function setPlayUI() {
+        $("playLabel").textContent = running ? "일시정지" : "계속 보기";
+        $("playIcon").innerHTML = running
+          ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
+          : '<path d="M8 5v14l11-7z"/>';
+      }
+      $("playBtn").addEventListener("click", function () {
+        running = !running; setPlayUI();
+      });
+      $("speedBtn").addEventListener("click", function () {
+        timeScale = timeScale === 1 ? 2 : 1;
+        $("speedLabel").textContent = "배속 " + timeScale + "x";
+      });
+      $("restartBtn").addEventListener("click", function () {
+        clearInterval(genericTimer);
+        resetRace(); startCountdown();
+      });
+      $("againBtn").addEventListener("click", function () {
+        clearInterval(genericTimer);
+        resetRace(); startCountdown();
+      });
+      $("cheerBtn").addEventListener("click", function () {
+        var f = racers[focusIdx];
+        var box = $("hearts");
+        for (var i = 0; i < 7; i++) {
+          var h = document.createElement("span");
+          h.className = "heart"; h.textContent = "♥";
+          h.style.right = (4 + Math.random() * 22) + "%";
+          h.style.fontSize = (15 + Math.random() * 14) + "px";
+          h.style.animationDelay = (Math.random() * 0.25) + "s";
+          box.appendChild(h);
+          (function (el) { setTimeout(function () { el.remove(); }, 2200); })(h);
+        }
+        if (started && !f.finished) {
+          f.mana = Math.min(100, f.mana + 14);
+          if (f.mana > 30) f.boostT = Math.max(f.boostT, 0.9);
+          say("관중석의 응원이 <b>" + f.def.name + "</b> 선수에게 닿았습니다! 마력이 차오릅니다!", false);
+        }
+        chatBurst(3, f.def.name);
+        viewers += 40 + ((Math.random() * 80) | 0);
+      });
+
+      $("chatForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = $("chatInput");
+        var text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        var div = document.createElement("div");
+        div.className = "chat-msg mine";
+        div.innerHTML = '<span class="nick">나</span>' + escapeHtml(text);
+        chatList.appendChild(div);
+        chatList.scrollTop = chatList.scrollHeight;
+        chatCount++; $("chatCnt").textContent = "채팅 " + chatCount.toLocaleString("ko-KR");
+        if (Math.random() < 0.55) {
+          setTimeout(function () {
+            addChat(NICKS[(Math.random() * NICKS.length) | 0],
+              ["ㅋㅋㅋ 인정", "그 말 맞다", "오 채팅 왔다", "같이 응원해요!", "지금 경기 진짜 재밌음"][(Math.random() * 5) | 0], "");
+          }, 700 + Math.random() * 900);
+        }
+      });
+
+      /* ================= boot ================= */
+      chatCount = 0;
+      resetRace();
+      resize();
+      addChat(null, "비행마법학원 레이싱 생중계에 오신 것을 환영합니다.", "sys");
+      addChat("하늘덕후", "오늘 결승 라인업 미쳤다", "");
+      addChat("빗자루장인", "세라 vs 루나 또 붙네 ㅋㅋ", "");
+      addChat("별빛수집가", "리아 1학년인데 결승 진출한 거 대단함", "");
+      requestAnimationFrame(loop);
+      setTimeout(startCountdown, 600);
+    })();
+    </script>
+  </body>
+</html>
